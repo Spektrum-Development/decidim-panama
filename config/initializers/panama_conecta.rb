@@ -32,13 +32,20 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
 
   # Update user's extended_data when login
   ActiveSupport::Notifications.subscribe(/decidim\.user\.omniauth_(registration|login)/) do |_name, data|
+    next unless data[:provider] == "panama_conecta"
+
     user = Decidim::User.find_by(id: data[:user_id])
-    # Verify if the user is a Panamá Conecta member
+    marker = data.dig(:raw_data, :extra, :raw_info, :verification_marker)
+    next unless user && marker.is_a?(String) && marker.match?(/\A[0-9a-f]{64}\z/)
+
+    user.update!(extended_data: user.extended_data.merge("panama_conecta_marker" => marker)) unless user.extended_data.with_indifferent_access[:panama_conecta_marker] == marker
+
+    # Grant the cédula-based authorization; the marker is keyed by the separate verification service.
     handler = Decidim::AuthorizationHandler.handler_for("panama_conecta_handler", user:)
     if handler
       Decidim::Verifications::AuthorizeUser.call(handler, user.organization) do
         on(:ok) do
-          Rails.logger.info "User #{user.id} verified as Panamá Conecta member as #{handler.unique_id}"
+          Rails.logger.info "User #{user.id} verified as Panamá Conecta member"
         end
 
         on(:invalid) do

@@ -5,6 +5,7 @@ require "rails_helper"
 describe "Panamá Conecta verification" do
   let(:organization) { create(:organization, available_authorizations: ["panama_conecta_handler"]) }
   let(:uid) { "00000000-0000-4000-8000-000000000001" }
+  let(:verification_marker) { "a" * 64 }
   let(:auth_hash) do
     OmniAuth::AuthHash.new(
       provider: "panama_conecta",
@@ -17,7 +18,7 @@ describe "Panamá Conecta verification" do
         last_name: "Test User"
       },
       credentials: {},
-      extra: { raw_info: { "user_id" => uid } }
+      extra: { raw_info: { "user_id" => uid, "verification_marker" => verification_marker } }
     )
   end
 
@@ -75,7 +76,10 @@ describe "Panamá Conecta verification" do
   end
 
   context "when user exists" do
-    let(:user) { create(:user, :confirmed, organization:, email: "panama.test@example.org") }
+    let(:user) do
+      create(:user, :confirmed, organization:, email: "panama.test@example.org",
+                                extended_data: { "panama_conecta_marker" => verification_marker })
+    end
     let!(:identity) { create(:identity, user:, organization:, provider: "panama_conecta", uid:) }
 
     it "grants the authorization when an existing identity signs in again" do

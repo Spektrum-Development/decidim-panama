@@ -27,10 +27,10 @@ module OmniAuth
       option :service_sso_path, "/api/sso/service-sso"
       option :user_info_path, "/api/user/user-info"
 
-      # Prefer Panamá Conecta's opaque account ID; fall back to fields returned by older endpoints.
+      # Keep Decidim's identity provider ID opaque. Older AIG responses can omit it, in which case
+      # use the verification service's keyed marker rather than persisting a cédula or email.
       uid do
-        user_info["user_id"] || user_info["identification"] || user_info["id_ciudadano"] ||
-          user_info["cedula"] || user_info["email"] || user_info["correo_electronico"]
+        user_info["user_id"] || verification_marker
       end
 
       info do
@@ -48,7 +48,7 @@ module OmniAuth
           user_id nombre_completo correo_electronico primer_nombre segundo_nombre
           apellido_paterno apellido_materno apellido_casada
         )
-        { raw_info: user_info.slice(*safe_fields) }
+        { raw_info: user_info.slice(*safe_fields).merge("verification_marker" => verification_marker) }
       end
 
       def request_phase
@@ -104,6 +104,9 @@ module OmniAuth
         end
         @user_info = parse_response(response).fetch("result")
         @user_info = @user_info.fetch("data", @user_info) if @user_info.is_a?(Hash)
+        # The API result may include a cédula. Convert it to a keyed marker before it enters
+        # OmniAuth's auth hash or Decidim's database.
+        @verification_marker = Dbc::PanamaConectaMarker.generate(user_info["cedula"] || user_info["identification"])
         env["omniauth.auth"] = auth_hash
         call_app!
       rescue Faraday::Error, JSON::ParserError, KeyError => e
@@ -146,6 +149,8 @@ module OmniAuth
       def api_connection
         @api_connection ||= Faraday.new(url: options.api_site)
       end
+
+      attr_reader :verification_marker
 
       def configured_client_domain
         options.client_domain.presence || request.base_url
