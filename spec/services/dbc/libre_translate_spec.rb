@@ -8,6 +8,7 @@ RSpec.describe Dbc::LibreTranslate do
 
   describe "#translate" do
     it "posts the text as HTML and queues Decidim's save job with the translation" do
+      request_body = { q: "<p>Hello</p>", source: "en", target: "es", format: "html" }.to_json
       http = instance_double(Net::HTTP)
       response = Net::HTTPOK.new("1.1", "200", "OK")
       allow(response).to receive(:body).and_return(JSON.generate(translatedText: "<p>Hola</p>"))
@@ -20,8 +21,8 @@ RSpec.describe Dbc::LibreTranslate do
       ).and_yield(http)
       allow(http).to receive(:post).with(
         "/translate",
-        JSON.generate(q: "<p>Hello</p>", source: "en", target: "es", format: "html"),
-        "Content-Type" => "application/json"
+        request_body,
+        **{ "Content-Type" => "application/json" }
       ).and_return(response)
       expect(Decidim::MachineTranslationSaveJob).to receive(:perform_later).with(
         resource,
@@ -40,8 +41,8 @@ RSpec.describe Dbc::LibreTranslate do
       )
       expect(http).to have_received(:post).with(
         "/translate",
-        JSON.generate(q: "<p>Hello</p>", source: "en", target: "es", format: "html"),
-        "Content-Type" => "application/json"
+        request_body,
+        **{ "Content-Type" => "application/json" }
       )
     end
 
