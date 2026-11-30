@@ -19,9 +19,9 @@ module Dbc
     # In the language the step was taken in, which the message is written in
     def dbc_account_landing
       slug = ENV.fetch("PROJECT_SLUG", "")
-      return "#{I18n.locale}/processes/#{slug}" if slug.present?
+      return "/#{I18n.locale}/processes/#{slug}" if slug.present?
 
-      "#{I18n.locale}/processes" if Decidim::ParticipatoryProcess.any? # rubocop:disable Decidim/OrganizationScopedFinder
+      "/#{I18n.locale}/processes" if Decidim::ParticipatoryProcess.any? # rubocop:disable Decidim/OrganizationScopedFinder
     end
   end
 end
