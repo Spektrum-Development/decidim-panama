@@ -158,6 +158,12 @@ identification, and email are never used as the stored provider UID. Only
 whitelisted profile fields and the marker are exposed as `raw_info`; credentials,
 cédula, and returned token fields are not retained in the OmniAuth auth hash.
 
+An existing account that uses email and password can also request this
+authorization from its Panamá Conecta authorization page. The callback validates
+the returned token with AIG, computes the same marker, and grants the
+authorization to the account already signed in. It does not create or link a
+Panamá Conecta OmniAuth identity.
+
 **Callback CSRF limitation:** Panamá Conecta does not currently return the
 OmniAuth `state` value, and the strategy's state comparison is disabled. This
 must be resolved before production use, either by having AIG return a

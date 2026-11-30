@@ -8,13 +8,16 @@ en:
       panama_conecta_handler:
         name: "Panamá Conecta"
         explanation: "Verify your identity using Panamá Conecta"
-        panama_conecta_members_only: "This verification is given to citizens verified through Panamá Conecta. It is granted automatically when logging in with the 'Sign in with Panamá Conecta' button."
-        login_with_panama_conecta: "If for some reason you do not have it activated, you can try
-          to verify yourself by pressing the button below. If this method does not work,
-          simply log out and log in again using the 'Sign in with Panamá Conecta' button."
+        panama_conecta_members_only: "This verification is granted automatically when you sign in with Panamá Conecta."
+        login_with_panama_conecta: >-
+          If you use email and password, select Authorize below to continue to Panamá Conecta. You
+          will return to this account after verifying; no Panamá Conecta identity is linked to your
+          Decidim account.
         errors:
-          not_found: "Panamá Conecta identity not found"
+          not_found: "Panamá Conecta verification is not complete"
   dbc:
+    panama_conecta_verification:
+      failed: "We could not complete verification with Panamá Conecta. Please start again."
     email:
       footer:
         operated_by: 'Platform run by Spektrum for the %{organization} consultation'

@@ -3,6 +3,10 @@
 class PanamaConectaHandler < Decidim::AuthorizationHandler
   validate :user_valid
 
+  def name
+    :panama_conecta_handler
+  end
+
   def unique_id
     verification_marker
   end
@@ -23,6 +27,6 @@ class PanamaConectaHandler < Decidim::AuthorizationHandler
   def user_valid
     return if verification_marker.present?
 
-    errors.add(:user, I18n.t("decidim.authorization_handlers.panama_conecta.errors.not_found"))
+    errors.add(:user, I18n.t("decidim.authorization_handlers.panama_conecta_handler.errors.not_found"))
   end
 end

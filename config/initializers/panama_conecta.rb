@@ -30,6 +30,15 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
     workflow.expires_in = 1.month
   end
 
+  Rails.application.config.to_prepare do
+    unless Decidim::Verifications::AuthorizationsController.ancestors.include?(Dbc::PanamaConectaVerification::StartAuthorization)
+      Decidim::Verifications::AuthorizationsController.prepend(Dbc::PanamaConectaVerification::StartAuthorization)
+    end
+    unless Decidim::Devise::OmniauthRegistrationsController.ancestors.include?(Dbc::PanamaConectaVerification::OmniauthCallback)
+      Decidim::Devise::OmniauthRegistrationsController.prepend(Dbc::PanamaConectaVerification::OmniauthCallback)
+    end
+  end
+
   # Update user's extended_data when login
   ActiveSupport::Notifications.subscribe(/decidim\.user\.omniauth_(registration|login)/) do |_name, data|
     next unless data[:provider] == "panama_conecta"
@@ -40,7 +49,7 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
 
     user.update!(extended_data: user.extended_data.merge("panama_conecta_marker" => marker)) unless user.extended_data.with_indifferent_access[:panama_conecta_marker] == marker
 
-    # Grant the cédula-based authorization; the marker is keyed by the separate verification service.
+    # Grant the cédula-based authorization using Decidim's keyed marker.
     handler = Decidim::AuthorizationHandler.handler_for("panama_conecta_handler", user:)
     if handler
       Decidim::Verifications::AuthorizeUser.call(handler, user.organization) do

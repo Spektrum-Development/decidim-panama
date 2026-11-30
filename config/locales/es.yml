@@ -8,17 +8,19 @@ es:
       panama_conecta_handler:
         name: "Panamá Conecta"
         explanation: "Verifica tu identidad usando Panamá Conecta"
-        panama_conecta_members_only: "Esta verificación se otorga a ciudadanos verificados a través de Panamá Conecta. Se concede automáticamente al iniciar sesión con el botón 'Iniciar sesión con Panamá Conecta'."
-        login_with_panama_conecta: "Si por alguna razón no lo tienes activado, puedes intentar
-          verificarte presionando el botón de abajo. Si este método no funciona,
-          simplemente cierra sesión e inicia sesión nuevamente usando el botón 'Iniciar sesión con Panamá Conecta'."
+        panama_conecta_members_only: "Esta verificación se concede automáticamente al iniciar sesión con Panamá Conecta."
+        login_with_panama_conecta: >-
+          Si usa correo y contraseña, pulse Autorizar abajo para continuar a Panamá Conecta. Volverá
+          a esta cuenta después de verificar su identidad; no se vinculará una identidad de Panamá
+          Conecta con su cuenta de Decidim.
         errors:
-          not_found: "Identidad de Panamá Conecta no encontrada"
+          not_found: "La verificación con Panamá Conecta no está completa"
   dbc:
+    panama_conecta_verification:
+      failed: "No pudimos completar la verificación con Panamá Conecta. Inténtelo de nuevo."
     email:
       footer:
         operated_by: 'Plataforma operada por Spektrum para la consulta %{organization}'
         identity: 'Cómo protegemos su identidad'
         identity_page: 'proteccion-identidad.html'
         help: 'Ayuda'
-          

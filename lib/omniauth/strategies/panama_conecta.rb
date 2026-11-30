@@ -28,7 +28,7 @@ module OmniAuth
       option :user_info_path, "/api/user/user-info"
 
       # Keep Decidim's identity provider ID opaque. Older AIG responses can omit it, in which case
-      # use the verification service's keyed marker rather than persisting a cédula or email.
+      # use Decidim's keyed marker rather than persisting a cédula or email.
       uid do
         user_info["user_id"] || verification_marker
       end
