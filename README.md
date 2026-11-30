@@ -18,6 +18,33 @@ then start the web and worker processes separately. Each Sidekiq worker must
 use the same application configuration and Redis URL as the web process.
 `/sidekiq` is available in production to authenticated Decidim administrators.
 
+## LibreTranslate machine translations
+
+The app includes `Dbc::LibreTranslate`, a Decidim machine-translation service
+that sends translatable fields to a LibreTranslate HTTP server. Set these
+environment variables on both the web and Sidekiq containers:
+
+| Environment variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `DECIDIM_ENABLE_MACHINE_TRANSLATION` | Yes | `false` | Enables Decidim's machine-translation feature. Set to `true`. |
+| `DECIDIM_MACHINE_TRANSLATION_SERVICE` | Yes | — | Translator class Decidim loads. Set to `Dbc::LibreTranslate`. |
+| `LIBRETRANSLATE_URL` | No | `http://libretranslate:5000` | Base URL of the LibreTranslate server, reachable from both containers. The app sends requests to its `/translate` endpoint. |
+
+For example, add this to the private environment file used by the Docker
+commands below:
+
+```sh
+DECIDIM_ENABLE_MACHINE_TRANSLATION=true
+DECIDIM_MACHINE_TRANSLATION_SERVICE=Dbc::LibreTranslate
+LIBRETRANSLATE_URL=http://libretranslate:5000
+```
+
+Run LibreTranslate separately and make sure its address is reachable from the
+web and worker containers. Decidim queues translations as background jobs, so
+the Sidekiq worker must use the same settings. Machine translations must also
+be enabled for the relevant organization in Decidim. The connector skips
+Ngäbere (`gym`), which is translated by people.
+
 ### Docker examples
 
 Build the image and use an existing Docker network named `decidim` that can
@@ -51,6 +78,14 @@ docker run -d --name decidim-web --network decidim \
 docker run -d --name decidim-sidekiq --network decidim --no-healthcheck \
   --env-file ../decidim-production.env -e SKIP_MIGRATIONS=1 decidim-panama \
   bundle exec sidekiq -C config/sidekiq.yml
+```
+
+The image keeps the Puma `/up` healthcheck by default. For a Sidekiq service in
+Docker Compose, disable that inherited HTTP check on the worker:
+
+```yaml
+healthcheck:
+  disable: true
 ```
 
 When using local file storage, mount the same persistent storage at
