@@ -33,5 +33,10 @@ en:
           If your account has your name or email, the platform can see those details too.
   devise:
     login:
-      admin_login: Administration access
+      email_login_html: Sign in to Decidim with Panamá Conecta without a Decidim password.
+        Decidim uses the name and email it receives from Panamá Conecta to create
+        your account or sign you in. You can change those details later. <br><br>You
+        can also sign in with your email and password. Panamá Conecta will still verify
+        your cédula, but this platform won't link your account to your Panamá Conecta
+        account. Keeping the accounts separate can help protect your privacy.
       sign_in_panama_conecta: Log with Panamá Conecta
