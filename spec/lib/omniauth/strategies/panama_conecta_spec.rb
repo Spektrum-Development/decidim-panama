@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "rails_helper"
 require "active_support/core_ext/object/blank"
 require "uri"
 require_relative "../../../../lib/omniauth/strategies/panama_conecta"

@@ -9,7 +9,11 @@ module Dbc
 
     module StartAuthorization
       def create
-        return super unless handler_name == Dbc::PanamaConectaVerification::HANDLER_NAME && handler.unique_id.blank?
+        return super unless handler_name == Dbc::PanamaConectaVerification::HANDLER_NAME
+
+        # The authorization is selected by the authenticated user, so this lookup cannot cross organizations.
+        authorization = Decidim::Authorization.find_by(user: current_user, name: handler_name) # rubocop:disable Decidim/OrganizationScopedFinder
+        return super if authorization&.granted? && authorization.unique_id == handler.unique_id
 
         enforce_permission_to(:create, :authorization, authorization: handler)
 
@@ -19,8 +23,7 @@ module Dbc
           "return_to" => redirect_url.presence || authorizations_path
         }
 
-        # Preserve the POST and its Rails authenticity token through to OmniAuth's request phase.
-        redirect_to "/users/auth/panama_conecta", status: :temporary_redirect
+        render template: "decidim/verifications/authorizations/panama_conecta"
       end
     end
 
@@ -54,13 +57,7 @@ module Dbc
         marker = verification_marker_from(auth_hash)
         return fail_verification(intent[:return_to]) unless marker
 
-        unless current_user.extended_data.with_indifferent_access[:panama_conecta_marker] == marker
-          current_user.update!(
-            extended_data: current_user.extended_data.merge("panama_conecta_marker" => marker)
-          )
-        end
-
-        authorize_current_user(intent[:return_to])
+        authorize_current_user(intent[:return_to], marker)
       end
 
       def failure
@@ -104,25 +101,34 @@ module Dbc
         return unless user.organization == current_organization
         return unless user.identities.exists?(provider: "panama_conecta", uid: context[:uid])
 
-        unless user.extended_data.with_indifferent_access[:panama_conecta_marker] == context[:marker]
-          user.update!(extended_data: user.extended_data.merge("panama_conecta_marker" => context[:marker]))
-        end
-
-        grant_panama_conecta_authorization(user)
+        grant_panama_conecta_authorization(user, context[:marker], user.organization)
       end
 
-      def grant_panama_conecta_authorization(user)
-        handler = Decidim::AuthorizationHandler.handler_for(
-          Dbc::PanamaConectaVerification::HANDLER_NAME,
-          user:
-        )
-        return unless handler
+      def grant_panama_conecta_authorization(user, marker, organization)
+        previous_extended_data = user.extended_data.deep_dup
+        outcome = nil
 
-        Decidim::Verifications::AuthorizeUser.call(handler, user.organization) do
-          on(:invalid) do
-            Rails.logger.error "Panamá Conecta member verification failed"
+        begin
+          user.update!(extended_data: previous_extended_data.merge("panama_conecta_marker" => marker)) unless
+            previous_extended_data.with_indifferent_access[:panama_conecta_marker] == marker
+
+          handler = Decidim::AuthorizationHandler.handler_for(
+            Dbc::PanamaConectaVerification::HANDLER_NAME,
+            user:
+          )
+          return unless handler
+
+          Decidim::Verifications::AuthorizeUser.call(handler, organization) do
+            on(:ok) { outcome = :ok }
+            on(:transferred) { outcome = :ok }
+            on(:invalid) { outcome = :invalid }
           end
+        ensure
+          user.update!(extended_data: previous_extended_data) if outcome != :ok && user.extended_data != previous_extended_data
         end
+
+        Rails.logger.error "Panamá Conecta member verification failed" if outcome == :invalid
+        outcome
       end
 
       def valid_intent?(intent)
@@ -140,19 +146,8 @@ module Dbc
         marker if marker.is_a?(String) && marker.match?(/\A[0-9a-f]{64}\z/)
       end
 
-      def authorize_current_user(return_to)
-        handler = Decidim::AuthorizationHandler.handler_for(
-          Dbc::PanamaConectaVerification::HANDLER_NAME,
-          user: current_user
-        )
-        return fail_verification(return_to) unless handler
-
-        outcome = nil
-        Decidim::Verifications::AuthorizeUser.call(handler, current_organization) do
-          on(:ok) { outcome = :ok }
-          on(:transferred) { outcome = :ok }
-          on(:invalid) { outcome = :invalid }
-        end
+      def authorize_current_user(return_to, marker)
+        outcome = grant_panama_conecta_authorization(current_user, marker, current_organization)
 
         if outcome == :ok
           redirect_to return_to, notice: I18n.t("authorizations.create.success", scope: "decidim.verifications")

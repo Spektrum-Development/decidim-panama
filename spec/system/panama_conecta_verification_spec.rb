@@ -136,5 +136,30 @@ describe "Panama Conecta verification" do
       expect(user.identities.find_by(provider: "panama_conecta")).to be_nil
       expect_timestamps_rounded_to_hour(authorization)
     end
+
+    it "does not keep the marker when the authorization is already used by another user" do
+      other_user = create(:user, :confirmed, organization:)
+      Decidim::Authorization.create!(
+        user: other_user,
+        name: "panama_conecta_handler",
+        unique_id: verification_marker,
+        granted_at: Time.current
+      )
+
+      login_as user, scope: :user
+      visit decidim.root_path
+      visit_authorizations
+
+      within ".authorizations-list" do
+        click_on "Panamá Conecta"
+      end
+
+      expect(page).to have_content("Verify with Panamá Conecta")
+      click_on "Send"
+
+      expect(page).to have_content("There was a problem creating the authorization.")
+      expect(user.reload.extended_data.with_indifferent_access).not_to have_key(:panama_conecta_marker)
+      expect(Decidim::Authorization.find_by(user:, name: "panama_conecta_handler")).to be_nil
+    end
   end
 end
