@@ -97,4 +97,31 @@ describe "Panamá Conecta verification" do
       expect(Decidim::Authorization.find_by!(user:, name: "panama_conecta_handler").granted_at).to be_present
     end
   end
+
+  context "when an email-and-password user has no Panamá Conecta identity" do
+    let(:user) do
+      create(:user, :confirmed, organization:, email: "panama.test@example.org")
+    end
+
+    it "verifies the user without linking a Panamá Conecta identity" do
+      login_as user, scope: :user
+      visit decidim.root_path
+      visit_authorizations
+
+      within ".authorizations-list" do
+        click_on "Panamá Conecta"
+      end
+
+      expect(page).to have_content("Verify with Panamá Conecta")
+      click_on "Send"
+
+      expect(page).to have_content("You have been successfully authorized")
+      expect(user.reload.extended_data.with_indifferent_access[:panama_conecta_marker]).to eq(verification_marker)
+
+      authorization = Decidim::Authorization.find_by!(user:, name: "panama_conecta_handler")
+      expect(authorization.unique_id).to eq(verification_marker)
+      expect(authorization.granted_at).to be_present
+      expect(user.identities.find_by(provider: "panama_conecta")).to be_nil
+    end
+  end
 end

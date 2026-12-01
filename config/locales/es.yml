@@ -8,11 +8,20 @@ es:
       panama_conecta_handler:
         name: "Panamá Conecta"
         explanation: "Verifica tu identidad usando Panamá Conecta"
-        panama_conecta_members_only: "Esta verificación se concede automáticamente al iniciar sesión con Panamá Conecta."
-        login_with_panama_conecta: >-
-          Si usa correo y contraseña, pulse Autorizar abajo para continuar a Panamá Conecta. Volverá
-          a esta cuenta después de verificar su identidad; no se vinculará una identidad de Panamá
-          Conecta con su cuenta de Decidim.
+        panama_conecta_members_only: |-
+          La plataforma participativa usa su cédula de Panamá Conecta para verificar su ciudadanía.
+          La plataforma no guarda su cédula. En su lugar, guarda un código creado a partir de su cédula y vincula ese código a esta cuenta.
+          El código no muestra su nombre ni su cédula.
+          El código impide que una misma cédula verifique más de una cuenta.
+          La plataforma puede ver qué cuenta se verificó, pero no sabe quién es usted, a menos que use su nombre real o correo electrónico en su cuenta.
+          Si su cuenta tiene su nombre o correo electrónico, la plataforma también puede ver esos datos.
+        login_with_panama_conecta: Si inicia sesión con Panamá Conecta, la plataforma
+          también vincula su cuenta con su cuenta de Panamá Conecta. Usa los datos que
+          recibe, como su nombre y correo electrónico, para iniciar sesión o crear su
+          cuenta. Aun así, siempre puede cambiar sus datos en su cuenta después.
+          Si usa correo electrónico y contraseña, seleccione Enviar abajo para autorizar
+          su cuenta. La plataforma verificará su cédula de todos modos, pero no vinculará
+          las dos cuentas.
         errors:
           not_found: "La verificación con Panamá Conecta no está completa"
   dbc:
