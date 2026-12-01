@@ -2,9 +2,13 @@
 
 require "omniauth"
 require "omniauth/strategies/panama_conecta"
+require "dbc/panama_conecta/quiet_verification_pages"
 
 if ENV["CONECTA_CLIENT_ID"].present? &&
    ENV["CONECTA_CLIENT_TOKEN"].present?
+  OmniAuth.config.logger = Rails.logger
+  Rails.application.config.middleware.insert_before 0, Dbc::PanamaConecta::QuietVerificationPages
+
   Rails.application.config.middleware.use OmniAuth::Builder do
     provider :panama_conecta,
              ENV.fetch("CONECTA_CLIENT_ID"),
@@ -31,6 +35,7 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
   end
 
   Rails.application.config.to_prepare do
+    Decidim::Authorization.prepend(Dbc::PanamaConectaAuthorizationTimestamps) unless Decidim::Authorization.ancestors.include?(Dbc::PanamaConectaAuthorizationTimestamps)
     unless Decidim::Verifications::AuthorizationsController.ancestors.include?(Dbc::PanamaConectaVerification::StartAuthorization)
       Decidim::Verifications::AuthorizationsController.prepend(Dbc::PanamaConectaVerification::StartAuthorization)
     end
@@ -59,8 +64,4 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
       end
     end
   end
-end
-
-Rails.application.config.to_prepare do
-  Decidim::Authorization.prepend(Dbc::PanamaConectaAuthorizationTimestamps) unless Decidim::Authorization.ancestors.include?(Dbc::PanamaConectaAuthorizationTimestamps)
 end
