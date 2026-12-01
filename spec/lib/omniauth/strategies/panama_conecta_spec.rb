@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "rails_helper"
 require "active_support/core_ext/object/blank"
 require "uri"
 require_relative "../../../../lib/omniauth/strategies/panama_conecta"
@@ -152,7 +153,10 @@ module OmniAuth::Strategies
           last_name: "Example User"
         )
         expect(auth.credentials).to eq({})
-        expect(auth.extra.raw_info).to include("user_id", "nombre_completo", "correo_electronico")
+        expect(auth.extra.raw_info).to include(
+          "user_id", "nombre_completo", "correo_electronico",
+          "verification_marker" => Dbc::PanamaConectaMarker.generate("0-000-0000")
+        )
         expect(auth.extra.raw_info).not_to include("cedula", "token", "associated_apps_token")
       end
     end

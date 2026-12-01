@@ -2,9 +2,10 @@
 
 require "rails_helper"
 
-describe "Panamá Conecta verification" do
+describe "Panama Conecta verification" do
   let(:organization) { create(:organization, available_authorizations: ["panama_conecta_handler"]) }
   let(:uid) { "00000000-0000-4000-8000-000000000001" }
+  let(:verification_marker) { "a" * 64 }
   let(:auth_hash) do
     OmniAuth::AuthHash.new(
       provider: "panama_conecta",
@@ -17,7 +18,7 @@ describe "Panamá Conecta verification" do
         last_name: "Test User"
       },
       credentials: {},
-      extra: { raw_info: { "user_id" => uid } }
+      extra: { raw_info: { "user_id" => uid, "verification_marker" => verification_marker } }
     )
   end
 
@@ -54,7 +55,16 @@ describe "Panamá Conecta verification" do
     click_on "Authorizations"
   end
 
-  it "creates an account and grants the Panamá Conecta authorization" do
+  def expect_timestamps_rounded_to_hour(authorization)
+    [:created_at, :updated_at, :granted_at].each do |attribute|
+      timestamp = authorization.public_send(attribute).utc
+      expect(timestamp.min).to eq(0)
+      expect(timestamp.sec).to eq(0)
+      expect(timestamp.usec).to eq(0)
+    end
+  end
+
+  it "creates an account and grants the Panama Conecta authorization" do
     start_panama_conecta_sign_in
 
     check :registration_user_tos_agreement
@@ -72,10 +82,14 @@ describe "Panamá Conecta verification" do
     expect(identity).to be_present
     expect(authorization.unique_id).to eq(PanamaConectaHandler.new(user:).unique_id)
     expect(authorization.granted_at).to be_present
+    expect_timestamps_rounded_to_hour(authorization)
   end
 
   context "when user exists" do
-    let(:user) { create(:user, :confirmed, organization:, email: "panama.test@example.org") }
+    let(:user) do
+      create(:user, :confirmed, organization:, email: "panama.test@example.org",
+                                extended_data: { "panama_conecta_marker" => verification_marker })
+    end
     let!(:identity) { create(:identity, user:, organization:, provider: "panama_conecta", uid:) }
 
     it "grants the authorization when an existing identity signs in again" do
@@ -90,7 +104,62 @@ describe "Panamá Conecta verification" do
       expect(page).to have_content("Verify with Panamá Conecta")
       click_on "Send"
       expect(page).to have_content("You have been successfully authorized")
-      expect(Decidim::Authorization.find_by!(user:, name: "panama_conecta_handler").granted_at).to be_present
+      authorization = Decidim::Authorization.find_by!(user:, name: "panama_conecta_handler")
+      expect(authorization.granted_at).to be_present
+      expect_timestamps_rounded_to_hour(authorization)
+    end
+  end
+
+  context "when an email-and-password user has no Panama Conecta identity" do
+    let(:user) do
+      create(:user, :confirmed, organization:, email: "panama.test@example.org")
+    end
+
+    it "verifies the user without linking a Panama Conecta identity" do
+      login_as user, scope: :user
+      visit decidim.root_path
+      visit_authorizations
+
+      within ".authorizations-list" do
+        click_on "Panamá Conecta"
+      end
+
+      expect(page).to have_content("Verify with Panamá Conecta")
+      click_on "Send"
+
+      expect(page).to have_content("You have been successfully authorized")
+      expect(user.reload.extended_data.with_indifferent_access[:panama_conecta_marker]).to eq(verification_marker)
+
+      authorization = Decidim::Authorization.find_by!(user:, name: "panama_conecta_handler")
+      expect(authorization.unique_id).to eq(verification_marker)
+      expect(authorization.granted_at).to be_present
+      expect(user.identities.find_by(provider: "panama_conecta")).to be_nil
+      expect_timestamps_rounded_to_hour(authorization)
+    end
+
+    it "does not keep the marker when the authorization is already used by another user" do
+      other_user = create(:user, :confirmed, organization:)
+      Decidim::Authorization.create!(
+        user: other_user,
+        name: "panama_conecta_handler",
+        unique_id: verification_marker,
+        granted_at: Time.current
+      )
+
+      login_as user, scope: :user
+      visit decidim.root_path
+      visit_authorizations
+
+      within ".authorizations-list" do
+        click_on "Panamá Conecta"
+      end
+
+      expect(page).to have_content("Verify with Panamá Conecta")
+      click_on "Send"
+
+      expect(page).to have_content("There was a problem creating the authorization.")
+      expect(user.reload.extended_data.with_indifferent_access).not_to have_key(:panama_conecta_marker)
+      expect(Decidim::Authorization.find_by(user:, name: "panama_conecta_handler")).to be_nil
     end
   end
 end

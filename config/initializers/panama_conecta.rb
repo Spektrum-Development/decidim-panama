@@ -2,9 +2,13 @@
 
 require "omniauth"
 require "omniauth/strategies/panama_conecta"
+require "dbc/panama_conecta/quiet_verification_pages"
 
 if ENV["CONECTA_CLIENT_ID"].present? &&
    ENV["CONECTA_CLIENT_TOKEN"].present?
+  OmniAuth.config.logger = Rails.logger
+  Rails.application.config.middleware.insert_before 0, Dbc::PanamaConecta::QuietVerificationPages
+
   Rails.application.config.middleware.use OmniAuth::Builder do
     provider :panama_conecta,
              ENV.fetch("CONECTA_CLIENT_ID"),
@@ -30,21 +34,13 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
     workflow.expires_in = 1.month
   end
 
-  # Update user's extended_data when login
-  ActiveSupport::Notifications.subscribe(/decidim\.user\.omniauth_(registration|login)/) do |_name, data|
-    user = Decidim::User.find_by(id: data[:user_id])
-    # Verify if the user is a Panamá Conecta member
-    handler = Decidim::AuthorizationHandler.handler_for("panama_conecta_handler", user:)
-    if handler
-      Decidim::Verifications::AuthorizeUser.call(handler, user.organization) do
-        on(:ok) do
-          Rails.logger.info "User #{user.id} verified as Panamá Conecta member as #{handler.unique_id}"
-        end
-
-        on(:invalid) do
-          Rails.logger.error "User #{user.id} not verified as Panamá Conecta member"
-        end
-      end
+  Rails.application.config.to_prepare do
+    Decidim::Authorization.prepend(Dbc::PanamaConectaAuthorizationTimestamps) unless Decidim::Authorization.ancestors.include?(Dbc::PanamaConectaAuthorizationTimestamps)
+    unless Decidim::Verifications::AuthorizationsController.ancestors.include?(Dbc::PanamaConectaVerification::StartAuthorization)
+      Decidim::Verifications::AuthorizationsController.prepend(Dbc::PanamaConectaVerification::StartAuthorization)
+    end
+    unless Decidim::Devise::OmniauthRegistrationsController.ancestors.include?(Dbc::PanamaConectaVerification::OmniauthCallback)
+      Decidim::Devise::OmniauthRegistrationsController.prepend(Dbc::PanamaConectaVerification::OmniauthCallback)
     end
   end
 end

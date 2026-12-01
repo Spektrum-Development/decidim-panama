@@ -1,23 +1,42 @@
+---
 en:
-  devise:
-    login:
-      admin_login: Administration access
-      sign_in_panama_conecta: Log with Panamá Conecta
-  decidim:
-    authorization_handlers:
-      panama_conecta_handler:
-        name: "Panamá Conecta"
-        explanation: "Verify your identity using Panamá Conecta"
-        panama_conecta_members_only: "This verification is given to citizens verified through Panamá Conecta. It is granted automatically when logging in with the 'Sign in with Panamá Conecta' button."
-        login_with_panama_conecta: "If for some reason you do not have it activated, you can try
-          to verify yourself by pressing the button below. If this method does not work,
-          simply log out and log in again using the 'Sign in with Panamá Conecta' button."
-        errors:
-          not_found: "Panamá Conecta identity not found"
   dbc:
     email:
       footer:
-        operated_by: 'Platform run by Spektrum for the %{organization} consultation'
-        identity: 'How we protect your identity'
-        identity_page: 'identity-protection.html'
-        help: 'Help'
+        help: Help
+        identity: How we protect your identity
+        identity_page: identity-protection.html
+        operated_by: Platform run by Spektrum for the %{organization} consultation
+    panama_conecta_verification:
+      failed: We could not complete verification with Panamá Conecta. Please start
+        again.
+  decidim:
+    authorization_handlers:
+      panama_conecta_handler:
+        errors:
+          not_found: Panamá Conecta verification is not complete
+        explanation: Verify your identity using Panamá Conecta
+        login_with_panama_conecta: If you sign in with Panamá Conecta, the platform
+          also links your account to your Panamá Conecta account. It uses the details
+          it receives, like your name and email, to sign you in or to create your
+          account. Even so, you can always change your details in your account afterward.
+          If you use email and password instead, select Send below to authorize your
+          account. The platform will still verify your cédula, but it will not link
+          the two accounts.
+        name: Panamá Conecta
+        panama_conecta_members_only: |-
+          The participatory platform uses your cédula from Panamá Conecta to verify your citizenship.
+          The platform does not keep your cédula. Instead, it saves a code made from your cédula and links that code to this account.
+          The code does not show your name or your cédula.
+          The code makes sure one cédula cannot verify more than one account.
+          The platform can see which account was verified, but it does not know who you are unless you use your real name or email on your account.
+          If your account has your name or email, the platform can see those details too.
+  devise:
+    login:
+      email_login_html: Sign in to Decidim with Panamá Conecta without a Decidim password.
+        Decidim uses the name and email it receives from Panamá Conecta to create
+        your account or sign you in. You can change those details later. <br><br>You
+        can also sign in with your email and password. Panamá Conecta will still verify
+        your cédula, but this platform won't link your account to your Panamá Conecta
+        account. Keeping the accounts separate can help protect your privacy.
+      sign_in_panama_conecta: Log with Panamá Conecta

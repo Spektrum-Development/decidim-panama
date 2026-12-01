@@ -144,12 +144,28 @@ current Decidim request host otherwise. It uses the returned
 Panamá Conecta returns to the
 registered callback URL with a `token` query parameter. The strategy preserves
 that token exactly as it appears in the raw query string (including `+`), then
-posts it as a Bearer token to `/api/user/user-info`.
+posts it as a Bearer token to `/api/user/user-info`. Decidim immediately turns
+the returned cédula into a keyed HMAC marker using a key derived from its
+existing `SECRET_KEY_BASE`; only the marker is stored in the user's extended
+data and as the authorization unique ID. The raw cédula is not retained. Keep
+`SECRET_KEY_BASE` stable so the same cédula continues to produce the same
+marker.
 
 The current user-info response maps `user_id` to OmniAuth's UID,
-`nombre_completo` to the name, and `correo_electronico` to the email. Only
-whitelisted profile fields are exposed as `raw_info`; credentials and returned
-token fields are not retained in the OmniAuth auth hash.
+`nombre_completo` to the name, and `correo_electronico` to the email. If AIG
+omits `user_id`, the keyed marker is used as the UID fallback; cédula,
+identification, and email are never used as the stored provider UID. Only
+whitelisted profile fields and the marker are exposed as `raw_info`; credentials,
+cédula, and returned token fields are not retained in the OmniAuth auth hash.
+
+You can verify an existing email-and-password account without signing in to
+Decidim through Panamá Conecta. Decidim checks the cédula with Panamá Conecta and
+links the result to the account already signed in. It does not link that account
+to a Panamá Conecta account or use details from its profile. When you sign in
+through Panamá Conecta, Decidim links the accounts and uses details such as your
+name and email. In either case, Decidim can see which account was checked and
+spot if another account uses the same cédula. The code itself does not say who
+the person is; account details may identify them separately.
 
 **Callback CSRF limitation:** Panamá Conecta does not currently return the
 OmniAuth `state` value, and the strategy's state comparison is disabled. This

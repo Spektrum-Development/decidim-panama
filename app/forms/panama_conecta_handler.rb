@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-require "digest"
-
 class PanamaConectaHandler < Decidim::AuthorizationHandler
   validate :user_valid
 
+  def name
+    :panama_conecta_handler
+  end
+
   def unique_id
-    Digest::SHA512.hexdigest(
-      "#{uid}-#{Rails.application.secret_key_base}"
-    )
+    verification_marker
   end
 
   def to_partial_path
@@ -17,15 +17,16 @@ class PanamaConectaHandler < Decidim::AuthorizationHandler
 
   protected
 
-  def uid
-    panama_conecta_identity&.uid
-  end
+  def verification_marker
+    return unless user
 
-  def panama_conecta_identity
-    @panama_conecta_identity ||= user&.identities&.find_by(provider: "panama_conecta")
+    marker = user.extended_data.with_indifferent_access[:panama_conecta_marker]
+    marker if marker.is_a?(String) && marker.match?(/\A[0-9a-f]{64}\z/)
   end
 
   def user_valid
-    errors.add(:user, I18n.t("decidim.authorization_handlers.panama_conecta.errors.not_found")) if panama_conecta_identity.blank?
+    return if verification_marker.present?
+
+    errors.add(:user, I18n.t("decidim.authorization_handlers.panama_conecta_handler.errors.not_found"))
   end
 end

@@ -1,24 +1,43 @@
+---
 es:
-  devise:
-    login:
-      admin_login: Acceso de administración
-      sign_in_panama_conecta: Iniciar sesión con Panamá Conecta
-  decidim:
-    authorization_handlers:
-      panama_conecta_handler:
-        name: "Panamá Conecta"
-        explanation: "Verifica tu identidad usando Panamá Conecta"
-        panama_conecta_members_only: "Esta verificación se otorga a ciudadanos verificados a través de Panamá Conecta. Se concede automáticamente al iniciar sesión con el botón 'Iniciar sesión con Panamá Conecta'."
-        login_with_panama_conecta: "Si por alguna razón no lo tienes activado, puedes intentar
-          verificarte presionando el botón de abajo. Si este método no funciona,
-          simplemente cierra sesión e inicia sesión nuevamente usando el botón 'Iniciar sesión con Panamá Conecta'."
-        errors:
-          not_found: "Identidad de Panamá Conecta no encontrada"
   dbc:
     email:
       footer:
-        operated_by: 'Plataforma operada por Spektrum para la consulta %{organization}'
-        identity: 'Cómo protegemos su identidad'
-        identity_page: 'proteccion-identidad.html'
-        help: 'Ayuda'
-          
+        help: Ayuda
+        identity: Cómo protegemos su identidad
+        identity_page: proteccion-identidad.html
+        operated_by: Plataforma operada por Spektrum para la consulta %{organization}
+    panama_conecta_verification:
+      failed: No pudimos completar la verificación con Panamá Conecta. Inténtelo de
+        nuevo.
+  decidim:
+    authorization_handlers:
+      panama_conecta_handler:
+        errors:
+          not_found: La verificación con Panamá Conecta no está completa
+        explanation: Verifica tu identidad usando Panamá Conecta
+        login_with_panama_conecta: Si inicia sesión con Panamá Conecta, la plataforma
+          también vincula su cuenta con su cuenta de Panamá Conecta. Usa los datos
+          que recibe, como su nombre y correo electrónico, para iniciar sesión o crear
+          su cuenta. Aun así, siempre puede cambiar sus datos en su cuenta después.
+          Si usa correo electrónico y contraseña, seleccione Enviar abajo para autorizar
+          su cuenta. La plataforma verificará su cédula de todos modos, pero no vinculará
+          las dos cuentas.
+        name: Panamá Conecta
+        panama_conecta_members_only: |-
+          La plataforma participativa usa su cédula de Panamá Conecta para verificar su ciudadanía.
+          La plataforma no guarda su cédula. En su lugar, guarda un código creado a partir de su cédula y vincula ese código a esta cuenta.
+          El código no muestra su nombre ni su cédula.
+          El código impide que una misma cédula verifique más de una cuenta.
+          La plataforma puede ver qué cuenta se verificó, pero no sabe quién es usted, a menos que use su nombre real o correo electrónico en su cuenta.
+          Si su cuenta tiene su nombre o correo electrónico, la plataforma también puede ver esos datos.
+  devise:
+    login:
+      email_login_html: Inicia sesión en Decidim mediante Panamá Conecta sin necesidad
+        de una contraseña de Decidim. Decidim utiliza el nombre y el correo electrónico
+        que recibe de Panamá Conecta para crear tu cuenta o iniciar tu sesión. Puedes
+        modificar estos datos más adelante.  <br><br>También puedes iniciar sesión
+        con tu correo electrónico y contraseña. Panamá Conecta verificará tu cédula,
+        pero esta plataforma no vinculará tu cuenta con tu cuenta de Panamá Conecta.
+        Mantener las cuentas separadas puede ayudar a proteger tu privacidad.
+      sign_in_panama_conecta: Iniciar sesión con Panamá Conecta

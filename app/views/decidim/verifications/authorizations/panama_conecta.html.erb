@@ -1,0 +1,14 @@
+<div class="layout-container">
+  <div class="row column">
+    <h1 class="title-decorator"><%= t("decidim.authorization_handlers.panama_conecta_handler.name") %></h1>
+    <p><%= t("decidim.authorization_handlers.panama_conecta_handler.login_with_panama_conecta") %></p>
+
+    <%= form_with url: "/users/auth/panama_conecta", method: :post, local: true, id: "panama-conecta-auth-form", data: { turbo: false } do %>
+      <%= button_tag "Continue to Panamá Conecta", type: :submit, class: "button button__lg button__secondary" %>
+    <% end %>
+  </div>
+</div>
+
+<%= javascript_tag nonce: true do %>
+  document.getElementById("panama-conecta-auth-form").requestSubmit();
+<% end %>
