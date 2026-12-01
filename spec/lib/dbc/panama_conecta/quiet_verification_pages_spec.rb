@@ -14,7 +14,8 @@ RSpec.describe Dbc::PanamaConecta::QuietVerificationPages do
       "/en/authorizations",
       "/es/authorizations/new",
       "/users/auth/panama_conecta",
-      "/users/auth/panama_conecta/callback"
+      "/users/auth/panama_conecta/callback",
+      "/en/omniauth_registrations.user"
     ].each do |path|
       it "silences routine logs for #{path}" do
         env = { "PATH_INFO" => path }

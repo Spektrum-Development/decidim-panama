@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-describe "Panamá Conecta verification" do
+describe "Panama Conecta verification" do
   let(:organization) { create(:organization, available_authorizations: ["panama_conecta_handler"]) }
   let(:uid) { "00000000-0000-4000-8000-000000000001" }
   let(:verification_marker) { "a" * 64 }
@@ -64,7 +64,7 @@ describe "Panamá Conecta verification" do
     end
   end
 
-  it "creates an account and grants the Panamá Conecta authorization" do
+  it "creates an account and grants the Panama Conecta authorization" do
     start_panama_conecta_sign_in
 
     check :registration_user_tos_agreement
@@ -110,12 +110,12 @@ describe "Panamá Conecta verification" do
     end
   end
 
-  context "when an email-and-password user has no Panamá Conecta identity" do
+  context "when an email-and-password user has no Panama Conecta identity" do
     let(:user) do
       create(:user, :confirmed, organization:, email: "panama.test@example.org")
     end
 
-    it "verifies the user without linking a Panamá Conecta identity" do
+    it "verifies the user without linking a Panama Conecta identity" do
       login_as user, scope: :user
       visit decidim.root_path
       visit_authorizations
