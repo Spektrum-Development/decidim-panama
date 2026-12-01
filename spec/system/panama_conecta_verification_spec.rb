@@ -55,6 +55,15 @@ describe "Panamá Conecta verification" do
     click_on "Authorizations"
   end
 
+  def expect_timestamps_rounded_to_hour(authorization)
+    [:created_at, :updated_at, :granted_at].each do |attribute|
+      timestamp = authorization.public_send(attribute).utc
+      expect(timestamp.min).to eq(0)
+      expect(timestamp.sec).to eq(0)
+      expect(timestamp.usec).to eq(0)
+    end
+  end
+
   it "creates an account and grants the Panamá Conecta authorization" do
     start_panama_conecta_sign_in
 
@@ -73,6 +82,7 @@ describe "Panamá Conecta verification" do
     expect(identity).to be_present
     expect(authorization.unique_id).to eq(PanamaConectaHandler.new(user:).unique_id)
     expect(authorization.granted_at).to be_present
+    expect_timestamps_rounded_to_hour(authorization)
   end
 
   context "when user exists" do
@@ -94,7 +104,9 @@ describe "Panamá Conecta verification" do
       expect(page).to have_content("Verify with Panamá Conecta")
       click_on "Send"
       expect(page).to have_content("You have been successfully authorized")
-      expect(Decidim::Authorization.find_by!(user:, name: "panama_conecta_handler").granted_at).to be_present
+      authorization = Decidim::Authorization.find_by!(user:, name: "panama_conecta_handler")
+      expect(authorization.granted_at).to be_present
+      expect_timestamps_rounded_to_hour(authorization)
     end
   end
 
@@ -122,6 +134,7 @@ describe "Panamá Conecta verification" do
       expect(authorization.unique_id).to eq(verification_marker)
       expect(authorization.granted_at).to be_present
       expect(user.identities.find_by(provider: "panama_conecta")).to be_nil
+      expect_timestamps_rounded_to_hour(authorization)
     end
   end
 end

@@ -10,7 +10,8 @@ checksums = [
     package: "decidim-core",
     files: {
       "/app/views/decidim/devise/sessions/new.html.erb" => "da0d18178c8dcead2774956e989527c5",
-      "/app/views/decidim/devise/shared/_omniauth_buttons.html.erb" => "688a13e36af349a91e37b04c6caaa3a9"
+      "/app/views/decidim/devise/shared/_omniauth_buttons.html.erb" => "688a13e36af349a91e37b04c6caaa3a9",
+      "/app/models/decidim/authorization.rb" => "3666e32b6db0eb4dc3606fd668dc58d3"
     }
   }
 ]

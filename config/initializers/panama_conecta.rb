@@ -64,3 +64,7 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
     end
   end
 end
+
+Rails.application.config.to_prepare do
+  Decidim::Authorization.prepend(Dbc::PanamaConectaAuthorizationTimestamps) unless Decidim::Authorization.ancestors.include?(Dbc::PanamaConectaAuthorizationTimestamps)
+end
