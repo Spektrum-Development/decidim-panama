@@ -80,12 +80,12 @@ module OmniAuth
         )
 
         redirect("#{options.client_options[:site].to_s.sub(%r{/+$}, "")}/sso/login?#{query}")
-      rescue Faraday::ConnectionFailed, Faraday::TimeoutError, Faraday::SSLError => e
-        log_provider_error("service-sso connection failed (#{e.class}): #{e.message}")
-        fail!(:failed_to_connect, e)
-      rescue Faraday::Error, JSON::ParserError, KeyError => e
-        log_provider_error("service-sso response was invalid (#{e.class}): #{e.message}")
-        fail!(:invalid_response, e)
+      rescue Faraday::ConnectionFailed, Faraday::TimeoutError, Faraday::SSLError
+        log_provider_error("service-sso connection failed")
+        fail!(:failed_to_connect)
+      rescue Faraday::Error, JSON::ParserError, KeyError
+        log_provider_error("service-sso response was invalid")
+        fail!(:invalid_response)
       end
 
       def callback_phase
@@ -109,9 +109,9 @@ module OmniAuth
         @verification_marker = Dbc::PanamaConectaMarker.generate(user_info["cedula"] || user_info["identification"])
         env["omniauth.auth"] = auth_hash
         call_app!
-      rescue Faraday::Error, JSON::ParserError, KeyError => e
-        log_provider_error("user validation request failed (#{e.class}): #{e.message}")
-        fail!(:invalid_credentials, e)
+      rescue Faraday::Error, JSON::ParserError, KeyError
+        log_provider_error("user validation request failed")
+        fail!(:invalid_credentials)
       end
 
       def user_info
@@ -166,7 +166,7 @@ module OmniAuth
           endpoint = response.env.url.path
           raise Faraday::Error, "Expected JSON from #{endpoint}; received HTTP #{response.status} with #{content_type}"
         end
-        raise Faraday::Error, body["message"] || "Panamá Conecta rejected the request" if body["status"] == false
+        raise Faraday::Error, "Panamá Conecta rejected the request" if body["status"] == false
 
         body
       end

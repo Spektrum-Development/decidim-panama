@@ -53,12 +53,8 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
     handler = Decidim::AuthorizationHandler.handler_for("panama_conecta_handler", user:)
     if handler
       Decidim::Verifications::AuthorizeUser.call(handler, user.organization) do
-        on(:ok) do
-          Rails.logger.info "User #{user.id} verified as Panamá Conecta member"
-        end
-
         on(:invalid) do
-          Rails.logger.error "User #{user.id} not verified as Panamá Conecta member"
+          Rails.logger.error "Panamá Conecta member verification failed"
         end
       end
     end
