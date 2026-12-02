@@ -62,7 +62,7 @@ module Dbc
       return unless ENV["ONBOARDING_SURVEY_ID"].present? || dbc_after_login_path
 
       destination = stored_location_for(:user)
-      store_location_for(:user, destination) if destination != request.fullpath
+      store_location_for(:user, destination) if destination.present? && destination != request.fullpath
     end
 
     def dbc_skip_survey_path

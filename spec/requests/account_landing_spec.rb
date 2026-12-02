@@ -28,6 +28,12 @@ RSpec.describe "Account landing" do
     expect(response).to redirect_to("/es/processes?tab=active#top")
   end
 
+  it "renders the homepage for a guest without a stored return path" do
+    get "/en"
+
+    expect(response).to have_http_status(:ok)
+  end
+
   context "with a configured locale prefix" do
     let(:after_login_path) { "/en/processes" }
 
