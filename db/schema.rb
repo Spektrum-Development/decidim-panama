@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_181244) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_131839) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "ltree"
   enable_extension "pg_catalog.plpgsql"
@@ -59,6 +59,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_181244) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "data_migrations", primary_key: "version", id: :string, force: :cascade do |t|
   end
 
   create_table "decidim_accountability_milestones", id: :serial, force: :cascade do |t|
@@ -1413,6 +1416,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_181244) do
     t.jsonb "content_security_policy", default: {}
     t.jsonb "name", default: {}, null: false
     t.jsonb "short_name", default: {}, null: false
+    t.jsonb "extra_user_fields", default: {"enabled" => false}
+    t.boolean "two_factor_authentication_enabled", default: false, null: false
+    t.string "two_factor_enforced_for", default: "none", null: false
+    t.datetime "two_factor_enforced_at"
+    t.string "available_two_factor_methods", default: [], array: true
+    t.integer "two_factor_grace_period_days"
     t.index ["host"], name: "index_decidim_organizations_on_host", unique: true
   end
 
@@ -1940,6 +1949,47 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_181244) do
     t.index ["translation_set_id"], name: "decidim_term_customizer_translation_translation_set"
   end
 
+  create_table "decidim_two_factor_authenticators", force: :cascade do |t|
+    t.bigint "decidim_user_id", null: false
+    t.string "type", null: false
+    t.string "name"
+    t.string "secret"
+    t.string "external_id"
+    t.string "public_key"
+    t.bigint "sign_count"
+    t.bigint "last_used_timestep"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "confirmed_at"
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decidim_user_id", "type"], name: "idx_on_decidim_user_id_type_6d9c7511b2"
+    t.index ["external_id"], name: "index_decidim_two_factor_authenticators_on_external_id", unique: true
+  end
+
+  create_table "decidim_two_factor_challenges", force: :cascade do |t|
+    t.bigint "decidim_user_id", null: false
+    t.string "method_type", null: false
+    t.string "purpose", default: "login", null: false
+    t.string "code_digest"
+    t.jsonb "metadata", default: {}, null: false
+    t.integer "attempts_count", default: 0, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "consumed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decidim_user_id"], name: "index_decidim_two_factor_challenges_on_decidim_user_id"
+  end
+
+  create_table "decidim_two_factor_recovery_codes", force: :cascade do |t|
+    t.bigint "decidim_user_id", null: false
+    t.string "code_digest", null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decidim_user_id"], name: "index_decidim_two_factor_recovery_codes_on_decidim_user_id"
+  end
+
   create_table "decidim_user_blocks", force: :cascade do |t|
     t.bigint "decidim_user_id"
     t.integer "blocking_user_id"
@@ -2182,6 +2232,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_181244) do
   add_foreign_key "decidim_term_customizer_constraints", "decidim_organizations"
   add_foreign_key "decidim_term_customizer_constraints", "decidim_term_customizer_translation_sets", column: "translation_set_id"
   add_foreign_key "decidim_term_customizer_translations", "decidim_term_customizer_translation_sets", column: "translation_set_id"
+  add_foreign_key "decidim_two_factor_authenticators", "decidim_users"
+  add_foreign_key "decidim_two_factor_challenges", "decidim_users"
+  add_foreign_key "decidim_two_factor_recovery_codes", "decidim_users"
   add_foreign_key "decidim_user_blocks", "decidim_users"
   add_foreign_key "decidim_user_blocks", "decidim_users", column: "blocking_user_id"
   add_foreign_key "decidim_user_moderations", "decidim_users"

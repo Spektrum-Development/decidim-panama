@@ -37,6 +37,10 @@ en:
         one: Submission
         other: Submissions
   dbc:
+    optional_survey:
+      continue: Continue
+      description: This survey is optional.
+      skip: Skip survey
     document_hold:
       awaiting: 'Awaiting a check: the team will publish a checked copy'
       checked: 'Checked: the team published a checked copy'

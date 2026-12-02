@@ -4,6 +4,30 @@ Free Open-Source participatory democracy, citizen participation and open governm
 
 This is the open-source repository for decidim_panama, based on [Decidim](https://github.com/decidim/decidim).
 
+## Sign-in landing
+
+Set `ONBOARDING_SURVEY_ID` to the numeric survey ID to offer a survey after
+sign-in. It must be published, open and available to the participant in their
+organization. Participants who already answered go straight to the regular
+landing. The **Skip survey** link goes to that landing as well. If a
+participant skips, the survey can be offered again on a later sign-in.
+
+Set `AFTER_LOGIN_PATH` to a local path to configure the landing after sign-in,
+registration pending activation, or email confirmation. A path such as
+`/processes` gets the current locale automatically, for example `/es/processes`.
+A path starting with a configured locale, such as `/en/processes`, is used as
+written. Leave the setting unset to use Decidim's default landing.
+Decidim's required account steps, explicit return links, and return destinations
+from protected pages take precedence. With a landing configured, public pages
+visited while signed out do not override it.
+
+## System sign-in
+
+Set `DISABLE_SYSTEM_SIGN_IN=true` to return a 404 for the System administrator
+sign-in page and form submissions at `/system/admins/sign_in`. Leave it unset
+to allow System administrators to sign in. This setting leaves participant
+sign-in and existing System administrator sessions available.
+
 ## Production job queue
 
 Production uses Sidekiq for Active Job and Redis for queue storage. Set
