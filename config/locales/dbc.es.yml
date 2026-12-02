@@ -42,6 +42,10 @@ es:
         one: Aporte
         other: Aportes
   dbc:
+    optional_survey:
+      continue: Continuar
+      description: Esta encuesta es opcional.
+      skip: Omitir encuesta
     document_hold:
       awaiting: 'En revisión: el equipo publicará una copia revisada'
       checked: 'Revisado: el equipo publicó una copia revisada'

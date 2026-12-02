@@ -12,10 +12,14 @@ organization. Participants who already answered go straight to the regular
 landing. The **Skip survey** link goes to that landing as well. If a
 participant skips, the survey can be offered again on a later sign-in.
 
-Set `AFTER_LOGIN_PATH` to a local path such as `/es/processes` to change the
-regular sign-in landing. Include the locale prefix if the destination needs
-one. Without this setting, the existing project process landing is used.
-Decidim's required account steps and saved return destinations take precedence.
+Set `AFTER_LOGIN_PATH` to a local path to configure the landing after sign-in,
+registration pending activation, or email confirmation. A path such as
+`/processes` gets the current locale automatically, for example `/es/processes`.
+A path starting with a configured locale, such as `/en/processes`, is used as
+written. Leave the setting unset to use Decidim's default landing.
+Decidim's required account steps, explicit return links, and return destinations
+from protected pages take precedence. With a landing configured, public pages
+visited while signed out do not override it.
 
 ## Production job queue
 

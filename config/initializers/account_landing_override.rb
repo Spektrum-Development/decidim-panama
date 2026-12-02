@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# The site's static front door cannot display Devise's flash messages. Use the
-# project landing for account flows, with configurable destinations after sign-in.
+# Configure where Devise sends users after account steps, including the optional
+# survey after sign-in.
 
 Rails.application.config.to_prepare do
   [Decidim::ApplicationController,
@@ -10,5 +10,6 @@ Rails.application.config.to_prepare do
     controller.prepend(Dbc::AccountLanding)
   end
 
+  Decidim::ApplicationController.after_action(:dbc_clear_public_return_path)
   Decidim::Surveys::SurveysController.helper_method(:dbc_skip_survey_path)
 end
