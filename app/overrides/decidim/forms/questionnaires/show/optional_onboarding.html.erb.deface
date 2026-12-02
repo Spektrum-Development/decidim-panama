@@ -1,0 +1,12 @@
+<!-- insert_before "section" -->
+
+<% if questionnaire_for.is_a?(Decidim::Surveys::Survey) && (skip_path = dbc_skip_survey_path) %>
+  <div class="mb-6">
+    <% if visitor_already_responded? %>
+      <%= link_to t("dbc.optional_survey.continue"), skip_path, class: "button button__sm button__transparent-secondary" %>
+    <% else %>
+      <p class="mb-2"><%= t("dbc.optional_survey.description") %></p>
+      <%= link_to t("dbc.optional_survey.skip"), skip_path, class: "button button__sm button__transparent-secondary" %>
+    <% end %>
+  </div>
+<% end %>
