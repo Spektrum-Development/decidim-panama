@@ -46,6 +46,12 @@ checksums = [
     }
   },
   {
+    package: "decidim-system",
+    files: {
+      "/app/controllers/decidim/system/devise/sessions_controller.rb" => "053bb21538824922f20d31a973ecba58"
+    }
+  },
+  {
     package: "decidim-verifications",
     files: {
       "/app/controllers/decidim/verifications/authorizations_controller.rb" => "c402215dbbb4450d3803caab88d4da1a"

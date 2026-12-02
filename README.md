@@ -21,6 +21,13 @@ Decidim's required account steps, explicit return links, and return destinations
 from protected pages take precedence. With a landing configured, public pages
 visited while signed out do not override it.
 
+## System sign-in
+
+Set `DISABLE_SYSTEM_SIGN_IN=true` to return a 404 for the System administrator
+sign-in page and form submissions at `/system/admins/sign_in`. Leave it unset
+to allow System administrators to sign in. This setting leaves participant
+sign-in and existing System administrator sessions available.
+
 ## Production job queue
 
 Production uses Sidekiq for Active Job and Redis for queue storage. Set
