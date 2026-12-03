@@ -17,7 +17,9 @@ RSpec.describe "Content review admin" do
     get dashboard[:href]
 
     expect(response).to have_http_status(:ok)
-    expect(Capybara.string(response.body)).to have_css("h1", exact_text: "Content review")
+    page = Capybara.string(response.body)
+    expect(page).to have_css("h1", exact_text: "Content review")
+    expect(page).to have_text("No proposals are pending review.")
   end
 
   it "denies dashboard access to participants" do
