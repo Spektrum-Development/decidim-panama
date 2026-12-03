@@ -1,4 +1,10 @@
 en:
   decidim:
+    components:
+      proposals:
+        settings:
+          global:
+            hold_participant_proposals_until_state_assigned: Hold participant proposals for review until a state is assigned
+            hold_participant_proposals_until_state_assigned_help: Staff must assign a proposal state before publishing a held proposal.
     content_review:
       name: Content review

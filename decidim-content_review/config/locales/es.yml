@@ -1,4 +1,10 @@
 es:
   decidim:
+    components:
+      proposals:
+        settings:
+          global:
+            hold_participant_proposals_until_state_assigned: Retener las propuestas de participantes para su revisión hasta que se asigne un estado
+            hold_participant_proposals_until_state_assigned_help: El equipo debe asignar un estado a la propuesta antes de publicarla.
     content_review:
       name: Revisión de contenido
