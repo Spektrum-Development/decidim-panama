@@ -225,6 +225,12 @@ GIT
     decidim-verifications (0.32.3)
       decidim-core (= 0.32.3)
 
+PATH
+  remote: decidim-content_review
+  specs:
+    decidim-content_review (0.1.0)
+      decidim-proposals (~> 0.32.0)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -1061,6 +1067,7 @@ DEPENDENCIES
   decidim!
   decidim-collaborative_texts!
   decidim-conferences!
+  decidim-content_review!
   decidim-decidim_awesome!
   decidim-dev!
   decidim-elections!

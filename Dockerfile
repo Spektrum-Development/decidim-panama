@@ -24,6 +24,7 @@ COPY ./package.json /code/package.json
 COPY ./packages /code/packages
 COPY ./Gemfile /code/Gemfile
 COPY ./Gemfile.lock /code/Gemfile.lock
+COPY ./decidim-content_review /code/decidim-content_review
 
 RUN gem install bundler:$(grep -A 1 'BUNDLED WITH' Gemfile.lock | tail -n 1 | xargs) && \
     bundle config set --deployment true && \

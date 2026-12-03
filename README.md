@@ -4,6 +4,23 @@ Free Open-Source participatory democracy, citizen participation and open governm
 
 This is the open-source repository for decidim_panama, based on [Decidim](https://github.com/decidim/decidim).
 
+## Content review engine
+
+The local gem in [decidim-content_review](decidim-content_review) loads with
+the application and uses the project's locked Decidim Proposals version.
+The admin engine is mounted under `/:locale/admin/content_review`.
+
+Add engine migrations under `decidim-content_review/db/migrate`. To install
+a new engine migration into the application and apply it, run:
+
+```sh
+bin/rails decidim_content_review:install:migrations
+bin/rails db:migrate
+```
+
+Run the engine integration specs with
+`bundle exec rspec spec/lib/decidim/content_review`.
+
 ## Sign-in landing
 
 Set `ONBOARDING_SURVEY_ID` to the numeric survey ID to offer a survey after
