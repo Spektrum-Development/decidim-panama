@@ -7,6 +7,7 @@ module Decidim
 
       config.to_prepare do
         Decidim::Proposals::Proposal.prepend(ProposalReview)
+        Decidim::Proposals::AdminLog::ProposalPresenter.prepend(ProposalLogPresenter)
         Decidim::Proposals::PublishProposal.prepend(HoldProposalPublication)
         Decidim::Proposals::ProposalsController.prepend(ParticipantProposals)
         Decidim::Proposals::Admin::ProposalsController.prepend(AdminProposals)

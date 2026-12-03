@@ -15,6 +15,7 @@ checksums = [
       "/app/controllers/decidim/proposals/admin/proposals_controller.rb" => "47dc8a8344f68eac1c60dec3d1010484",
       "/app/controllers/decidim/proposals/proposals_controller.rb" => "5f0946cb500e390a4a8f02857fbe9646",
       "/app/models/decidim/proposals/proposal.rb" => "05343598f7597da73bd32e1359420209",
+      "/app/presenters/decidim/proposals/admin_log/proposal_presenter.rb" => "7504dcfe193a7ef00fefbb199b167662",
       "/app/views/decidim/proposals/admin/proposals/_proposal-tr.html.erb" => "608af89f7bfa800fe2e3c853f8e2ace0"
     }
   }

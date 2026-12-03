@@ -71,6 +71,15 @@ RSpec.describe "Content review publication" do
     expect(response).to have_http_status(:not_found)
   end
 
+  it "describes the submission in the admin activity log" do
+    submit_proposal
+    sign_in reviewer
+    get "/en/admin/logs"
+
+    expect(response).to have_http_status(:ok)
+    expect(Capybara.string(response.body)).to have_css(".logs__log__explanation", text: /submitted the proposal .+ for content review/)
+  end
+
   it "publishes the proposal when staff publish its saved answer" do
     submit_proposal
     save_answer

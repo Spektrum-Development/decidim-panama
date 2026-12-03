@@ -1,7 +1,7 @@
 <!-- replace "erb[loud]:contains('l proposal.published_at')" -->
 
 <% if proposal.pending_content_review? %>
-  <%= t("decidim.content_review.pending") %>
+  <span class="label warning"><%= t("decidim.content_review.pending") %></span>
 <% else %>
   <%= l proposal.published_at, format: :decidim_short %>
 <% end %>

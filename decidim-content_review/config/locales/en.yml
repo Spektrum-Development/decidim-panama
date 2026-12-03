@@ -7,6 +7,9 @@ en:
             hold_participant_proposals_until_state_assigned: Hold participant proposals for review until a state is assigned
             hold_participant_proposals_until_state_assigned_help: The proposal becomes public when its answer with an assigned state is published.
     content_review:
+      admin_log:
+        proposal:
+          submit_for_content_review: "%{user_name} submitted the proposal %{resource_name} for content review in %{space_name}"
       name: Content review
       pending: Pending review
       submissions:
