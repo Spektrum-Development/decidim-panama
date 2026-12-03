@@ -10,6 +10,13 @@ The local gem in [decidim-content_review](decidim-content_review) loads with
 the application and uses the project's locked Decidim Proposals version.
 The admin engine is mounted under `/:locale/admin/content_review`.
 
+The Proposals component setting **Hold participant proposals for review until
+a state is assigned** keeps participant submissions private until staff publish
+a proposal answer with a state. Participants can start another proposal while a
+submission is under review. When **Publish answers immediately** is enabled,
+saving the answer also publishes the proposal. Enable proposal answering in the
+component and its active step when using the hold.
+
 Add engine migrations under `decidim-content_review/db/migrate`. To install
 a new engine migration into the application and apply it, run:
 
@@ -18,8 +25,8 @@ bin/rails decidim_content_review:install:migrations
 bin/rails db:migrate
 ```
 
-Run the engine integration specs with
-`bundle exec rspec spec/lib/decidim/content_review`.
+Run the Content Review specs with
+`bundle exec rspec decidim-content_review/spec/`.
 
 ## Sign-in landing
 

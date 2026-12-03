@@ -64,3 +64,5 @@ jobs:
       - name: Run Application RSpec
         run: bundle exec rspec spec/
 
+      - name: Run Content Review RSpec
+        run: bundle exec rspec decidim-content_review/spec/

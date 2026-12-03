@@ -1,4 +1,22 @@
 es:
   decidim:
+    components:
+      proposals:
+        settings:
+          global:
+            hold_participant_proposals_until_state_assigned: Retener las propuestas de participantes para su revisión hasta que se asigne un estado
+            hold_participant_proposals_until_state_assigned_help: La propuesta será pública cuando se publique su respuesta con un estado asignado.
     content_review:
+      admin_log:
+        proposal:
+          submit_for_content_review: "%{user_name} envió la propuesta %{resource_name} a revisión de contenido en %{space_name}"
       name: Revisión de contenido
+      pending: Pendiente de revisión
+      submissions:
+        show:
+          back: Volver a las propuestas
+          fact_check: Nuestro equipo verificará las afirmaciones de hecho de su propuesta cuando corresponda.
+          notification: Le avisaremos por correo electrónico cuando se publique su propuesta.
+          review: Revisaremos su propuesta sin editarla.
+          rules: Su propuesta debe cumplir los términos de uso y el código de conducta de la plataforma. Revisaremos que cumpla ambos.
+          title: Su propuesta se envió para revisión

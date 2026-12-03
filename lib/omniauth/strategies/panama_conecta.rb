@@ -67,6 +67,7 @@ module OmniAuth
             clientToken: options.client_token
           )
         end
+
         service_data = parse_response(service_response)
         domain = service_data.dig("result", "data", "clientdomain")
         client_type = service_data.dig("result", "data", "clienttype")
@@ -78,7 +79,6 @@ module OmniAuth
           appType: options.app_type,
           clientType: client_type
         )
-
         redirect("#{options.client_options[:site].to_s.sub(%r{/+$}, "")}/sso/login?#{query}")
       rescue Faraday::ConnectionFailed, Faraday::TimeoutError, Faraday::SSLError
         log_provider_error("service-sso connection failed")
