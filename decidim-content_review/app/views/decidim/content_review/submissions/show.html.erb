@@ -1,0 +1,14 @@
+<% add_decidim_page_title(t("decidim.content_review.submissions.show.title")) %>
+
+<%= render layout: "layouts/decidim/shared/layout_center" do %>
+  <div class="my-10 flex flex-col gap-6">
+    <h1 class="h2"><%= t("decidim.content_review.submissions.show.title") %></h1>
+    <ul class="list-disc space-y-3 pl-6">
+      <li><%= t("decidim.content_review.submissions.show.fact_check") %></li>
+      <li><%= t("decidim.content_review.submissions.show.rules") %></li>
+      <li><%= t("decidim.content_review.submissions.show.review") %></li>
+      <li><%= t("decidim.content_review.submissions.show.notification") %></li>
+    </ul>
+    <%= link_to t("decidim.content_review.submissions.show.back"), proposals_path, class: "button button__sm button__secondary self-start" %>
+  </div>
+<% end %>

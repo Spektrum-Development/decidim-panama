@@ -5,6 +5,15 @@ en:
         settings:
           global:
             hold_participant_proposals_until_state_assigned: Hold participant proposals for review until a state is assigned
-            hold_participant_proposals_until_state_assigned_help: Staff must assign a proposal state before publishing a held proposal.
+            hold_participant_proposals_until_state_assigned_help: The proposal becomes public when its answer with an assigned state is published.
     content_review:
       name: Content review
+      pending: Pending review
+      submissions:
+        show:
+          back: Back to proposals
+          fact_check: Our team will fact-check factual claims in your proposal where applicable.
+          notification: We’ll notify you by email when your proposal is published.
+          review: We’ll review your proposal without editing it.
+          rules: Your proposal must follow the platform’s terms of use and code of conduct. We’ll check that it meets both.
+          title: Your proposal was submitted for review

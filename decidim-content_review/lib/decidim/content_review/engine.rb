@@ -5,9 +5,24 @@ module Decidim
     class Engine < ::Rails::Engine
       isolate_namespace Decidim::ContentReview
 
+      config.to_prepare do
+        Decidim::Proposals::Proposal.prepend(ProposalReview)
+        Decidim::Proposals::PublishProposal.prepend(HoldProposalPublication)
+        Decidim::Proposals::ProposalsController.prepend(ParticipantProposals)
+        Decidim::Proposals::Admin::ProposalsController.prepend(AdminProposals)
+        Decidim::Proposals::Admin::AnswerProposal.prepend(PublishOnAnswer)
+        Decidim::Proposals::Admin::PublishAnswers.prepend(PublishOnBulkAnswer)
+      end
+
       initializer "decidim_content_review.proposal_settings" do
         Decidim.component_registry.find(:proposals).settings(:global) do |settings|
           settings.attribute :hold_participant_proposals_until_state_assigned, type: :boolean, default: false
+        end
+      end
+
+      initializer "decidim_content_review.proposal_routes" do
+        Decidim::Proposals::Engine.routes do
+          get "proposals/:id/review", to: "proposals#review", as: :review_proposal
         end
       end
     end
