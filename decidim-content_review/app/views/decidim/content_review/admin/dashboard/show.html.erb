@@ -3,3 +3,56 @@
 <div class="item_show__header">
   <h1 class="item_show__header-title"><%= t("decidim.content_review.name") %></h1>
 </div>
+
+<div class="card">
+  <h2 class="h4 my-4"><%= t("decidim.content_review.admin.dashboard.pending_proposals") %></h2>
+  <% if @pending_proposals.any? %>
+    <%= cell("decidim/announcement", t("decidim.content_review.admin.dashboard.publication_notice")) %>
+    <div class="table-scroll">
+      <table class="table-list">
+        <thead>
+          <tr>
+            <th scope="col"><%= t("decidim.content_review.admin.dashboard.proposal") %></th>
+            <th scope="col"><%= t("decidim.content_review.admin.dashboard.author") %></th>
+            <th scope="col"><%= t("decidim.content_review.admin.dashboard.space") %></th>
+            <th scope="col"><%= t("decidim.content_review.admin.dashboard.component") %></th>
+            <th scope="col"><%= t("decidim.content_review.admin.dashboard.updated_at") %></th>
+            <th scope="col"><%= t("decidim.admin.actions.actions") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @pending_proposals.each do |proposal| %>
+            <% component_admin = Decidim::EngineRouter.admin_proxy(proposal.component) %>
+            <% proposal_title = Decidim::Proposals::ProposalPresenter.new(proposal).title(html_escape: true) %>
+            <% actions_id = "content-review-actions-#{proposal.id}" %>
+            <tr>
+              <td><%= link_to proposal_title, component_admin.proposal_path(proposal) %></td>
+              <td><%= proposal.creator_author&.name || "—" %></td>
+              <td><%= translated_attribute(proposal.component.participatory_space.title) %></td>
+              <td><%= link_to translated_attribute(proposal.component.name), component_admin.proposals_path %></td>
+              <td class="table-list__date"><%= l(proposal.updated_at, format: :decidim_short) %></td>
+              <td class="table-list__actions">
+                <button type="button" data-controller="dropdown" data-target="<%= actions_id %>" aria-label="<%= t("decidim.admin.actions.actions_label", resource: proposal_title) %>">
+                  <%= icon "more-fill", class: "text-secondary" %>
+                </button>
+                <div class="inline-block relative">
+                  <ul id="<%= actions_id %>" class="dropdown dropdown__action" aria-hidden="true">
+                    <li class="dropdown__item">
+                      <%= link_to t("decidim.content_review.admin.dashboard.answer_proposal"), component_admin.proposal_path(proposal), class: "dropdown__button" %>
+                    </li>
+                    <li class="dropdown__item">
+                      <%= link_to t("decidim.content_review.admin.dashboard.manage_component_proposals"), component_admin.proposals_path, class: "dropdown__button" %>
+                    </li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <%= decidim_paginate @pending_proposals %>
+  <% else %>
+    <p><%= t("decidim.content_review.admin.dashboard.empty") %></p>
+  <% end %>
+</div>

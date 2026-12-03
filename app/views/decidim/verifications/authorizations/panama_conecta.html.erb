@@ -9,6 +9,10 @@
   </div>
 </div>
 
-<%= javascript_tag nonce: true do %>
+<script nonce="true">
+//<![CDATA[
+
   document.getElementById("panama-conecta-auth-form").requestSubmit();
-<% end %>
+
+//]]>
+</script>

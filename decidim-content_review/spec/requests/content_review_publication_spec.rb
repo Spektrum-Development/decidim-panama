@@ -80,6 +80,41 @@ RSpec.describe "Content review publication" do
     expect(Capybara.string(response.body)).to have_css(".logs__log__explanation", text: /submitted the proposal .+ for content review/)
   end
 
+  it "lists pending submissions across enabled components in the current organization" do
+    submit_proposal
+    proposal.update!(updated_at: 1.day.ago)
+    other_component = create(:proposal_component, participatory_space: process, settings: component.settings.to_h)
+    other_submission = create(:proposal, :unpublished, component: other_component, users: [author])
+    disabled_component = create(:proposal_component, participatory_space: process)
+    disabled_submission = create(:proposal, :unpublished, component: disabled_component, users: [author])
+    external_component = create(:proposal_component, settings: component.settings.to_h)
+    external_submission = create(:proposal, :unpublished, component: external_component)
+    published_submission = create(:proposal, component:, users: [author])
+    draft = create(:proposal, :unpublished, component:, users: [author])
+    [other_submission, disabled_submission, external_submission, published_submission].each do |submission|
+      Decidim::ActionLogger.log(Decidim::ContentReview::ProposalReview::SUBMISSION_ACTION, submission.creator_author, submission, nil)
+    end
+
+    sign_in reviewer
+    get "/en/admin/content_review"
+
+    expect(response).to have_http_status(:ok)
+    page = Capybara.string(response.body)
+    expect(page).to have_text("Each proposal becomes public as soon as its answer is published.")
+    expect(page).to have_css("tbody tr", count: 2)
+    row = page.first("tbody tr")
+    expect(row).to have_link(Decidim::Proposals::ProposalPresenter.new(proposal).title, href: "#{admin_collection}/#{proposal.id}")
+    expect(row).to have_link(component.name["en"], href: admin_collection)
+    expect(row).to have_css('button[data-controller="dropdown"][aria-label^="Actions for"]')
+    actions = row.find(".dropdown__action", visible: :all)
+    expect(actions).to have_link("Answer proposal", href: "#{admin_collection}/#{proposal.id}", visible: :all)
+    expect(actions).to have_link("Manage component proposals", href: admin_collection, visible: :all)
+    expect(row).to have_css("td", exact_text: author.name)
+    expect(row).to have_css("td", exact_text: I18n.l(proposal.reload.updated_at, format: :decidim_short))
+    expect(page).to have_link(href: "/en/admin/participatory_processes/#{process.slug}/components/#{other_component.id}/manage/proposals/#{other_submission.id}", visible: :all)
+    expect(page).to have_no_link(href: "#{admin_collection}/#{draft.id}", visible: :all)
+  end
+
   it "publishes the proposal when staff publish its saved answer" do
     submit_proposal
     save_answer
