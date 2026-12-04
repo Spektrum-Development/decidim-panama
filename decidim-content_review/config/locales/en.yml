@@ -68,8 +68,15 @@ en:
             confirmed: Confirmed
             declined: Declined
         tabs:
+          meetings: "Meetings (%{count})"
           documents: "Documents (%{count})"
           proposals: "Proposals (%{count})"
+        meetings:
+          meeting: Meeting
+          starts_at: Starts at
+          pending: Pending approval
+          manage_registrations: Manage registrations
+          empty: No meetings with registrations enabled.
         documents:
           context: Context
           empty: No matching uploaded documents.

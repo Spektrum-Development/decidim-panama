@@ -68,8 +68,15 @@ es:
             confirmed: Confirmada
             declined: Rechazada
         tabs:
+          meetings: "Reuniones (%{count})"
           documents: "Documentos (%{count})"
           proposals: "Propuestas (%{count})"
+        meetings:
+          meeting: Reunión
+          starts_at: Fecha de inicio
+          pending: Pendientes de aprobación
+          manage_registrations: Gestionar inscripciones
+          empty: No hay reuniones con inscripciones habilitadas.
         documents:
           context: Contexto
           empty: No se encontraron documentos subidos que coincidan con la búsqueda.

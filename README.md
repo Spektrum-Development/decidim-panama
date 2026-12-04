@@ -37,6 +37,8 @@ copy is under `decidim.events.content_review.meeting_registration`.
 Staff can open **Review registrations** from a meeting's registration settings
 to filter by status, see totals, and confirm or decline requests. The CSV export
 includes registration form responses. Attendance is managed separately.
+The **Meetings** tab in global Content Review lists meetings with on-platform
+registrations and links directly to the registration page for each meeting.
 
 Add engine migrations under `decidim-content_review/db/migrate`. To install
 a new engine migration into the application and apply it, run:
