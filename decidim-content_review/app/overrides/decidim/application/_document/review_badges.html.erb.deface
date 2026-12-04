@@ -1,12 +1,23 @@
 <!-- insert_bottom "div.card__list-content" -->
 
-<% if document.content_review_reviewed? || document.content_review_fact_checked? %>
-  <div class="flex flex-wrap gap-2">
+<div class="flex flex-wrap gap-2">
+  <% if document.content_review_reviewed? || document.content_review_fact_checked? %>
     <% if document.content_review_reviewed? %>
-      <span class="label success"><%= t("decidim.content_review.documents.reviewed") %></span>
+      <span class="label success">
+        <%= icon "checkbox-circle-line" %>
+        <%= t("decidim.content_review.documents.reviewed") %>
+      </span>
     <% end %>
     <% if document.content_review_fact_checked? %>
-      <span class="label success"><%= t("decidim.content_review.documents.fact_checked") %></span>
+      <span class="label success">
+        <%= icon "draft-line" %>
+        <%= t("decidim.content_review.documents.fact_checked") %>
+      </span>
     <% end %>
-  </div>
-<% end %>
+  <% else %>
+    <span class="label warning">
+      <%= icon "alert-line" %>
+      <%= t("decidim.content_review.documents.not_reviewed") %>
+    </span>
+  <% end %>
+</div>

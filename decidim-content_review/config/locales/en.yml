@@ -35,6 +35,7 @@ en:
           submit_for_content_review: "%{user_name} submitted the proposal %{resource_name} for content review in %{space_name}"
       documents:
         fact_checked: Fact checked
+        not_reviewed: Document under review
         reviewed: Reviewed
       name: Content review
       pending: Pending review

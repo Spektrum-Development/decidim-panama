@@ -19,10 +19,12 @@ RSpec.describe "Document review" do
 
   it "finds a document, adds and removes both statuses, and keeps its public link available" do
     unfiltered_document = create(:attachment, :with_pdf, attached_to: proposal, title: { en: "Meeting minutes" })
+    document_selector = "##{ActionView::RecordIdentifier.dom_id(document)}"
     get public_path
     page = Capybara.string(response.body)
-    expect(page).to have_css(".content-review-document a[href]")
-    expect(page).to have_no_css(".content-review-document .label")
+    expect(page).to have_css("#{document_selector} a[href]")
+    not_reviewed = page.find("#{document_selector} .label", exact_text: "Not reviewed", normalize_ws: true)
+    expect(not_reviewed).to have_css('svg[aria-hidden="true"] use[href$="#ri-question-line"]', visible: :all)
 
     sign_in reviewer
     get admin_path, params: { q: "Budget appendix" }
@@ -30,7 +32,7 @@ RSpec.describe "Document review" do
     page = Capybara.string(response.body)
     expect(page).to have_css(".tab-x-container .is-active a", exact_text: "Documents (2)")
     expect(page).to have_no_css("##{ActionView::RecordIdentifier.dom_id(unfiltered_document)}")
-    row = page.find("##{ActionView::RecordIdentifier.dom_id(document)}")
+    row = page.find(document_selector)
     expect(row).to have_link(proposal.title.fetch("en"), href: %r{proposals/#{proposal.id}\z})
     form = row.find("form")
     patch form[:action], params: { document: { reviewed: "1", fact_checked: "1" } }
@@ -39,9 +41,12 @@ RSpec.describe "Document review" do
     sign_out reviewer
     get public_path
     page = Capybara.string(response.body)
-    expect(page).to have_css(".content-review-document .label", exact_text: "Reviewed")
-    expect(page).to have_css(".content-review-document .label", exact_text: "Fact checked")
-    download = page.find("##{ActionView::RecordIdentifier.dom_id(document)} a[href]")
+    reviewed = page.find("#{document_selector} .label", exact_text: "Reviewed", normalize_ws: true)
+    fact_checked = page.find("#{document_selector} .label", exact_text: "Fact checked", normalize_ws: true)
+    expect(reviewed).to have_css('svg[aria-hidden="true"] use[href$="#ri-checkbox-circle-line"]', visible: :all)
+    expect(fact_checked).to have_css('svg[aria-hidden="true"] use[href$="#ri-shield-check-line"]', visible: :all)
+    expect(page).to have_no_css("#{document_selector} .label", exact_text: "Not reviewed", normalize_ws: true)
+    download = page.find("#{document_selector} a[href]")
     get URI.parse(download[:href]).request_uri
     expect(response).to have_http_status(:ok)
 

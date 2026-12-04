@@ -35,6 +35,7 @@ es:
           submit_for_content_review: "%{user_name} envió la propuesta %{resource_name} a revisión de contenido en %{space_name}"
       documents:
         fact_checked: Verificación de hechos completada
+        not_reviewed: Documento en revisión
         reviewed: Revisado
       name: Revisión de contenido
       pending: Pendiente de revisión
