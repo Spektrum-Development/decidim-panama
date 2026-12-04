@@ -18,11 +18,15 @@ saving the answer also publishes the proposal. Enable proposal answering in the
 component and its active step when using the hold.
 
 The Meetings component has a **Require approval for meeting registrations**
-setting, off by default. Apply the migration before using it. Existing
+setting, off by default, for official meetings. Apply the migrations before using it. Existing
 registrations and new requests start with approval status `interest`. The
 migration preserves Decidim's registration status and form responses and sends
 no notifications. Only confirmed registrations in an approval-enabled component
 occupy slots or qualify for check-in or public attendee displays.
+
+Confirming a new request awards its meeting badge point. Cancelling removes
+the recorded point. Older approval records keep their historical score because
+the original registrations did not record individual awards.
 
 Participants can register or withdraw their interest from the meeting page.
 The registration form keeps the meeting's questions and terms, and the meeting

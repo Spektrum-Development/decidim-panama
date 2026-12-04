@@ -15,6 +15,63 @@ RSpec.describe "Meeting registration approval" do
 
   before { host! organization.host }
 
+  it "keeps ordinary registration for participant-authored meetings" do
+    meeting.update!(author: create(:user, :confirmed, organization:))
+    sign_in participant
+
+    get meeting_path
+    expect(response.body).not_to include("Register your interest")
+
+    expect do
+      post "#{meeting_path}/registration"
+    end.to have_enqueued_mail(Decidim::Meetings::RegistrationMailer, :confirmation)
+    expect(meeting.registrations.find_by!(user: participant)).to be_registered
+  end
+
+  it "awards one point on confirmation and reverses only that point on cancellation" do
+    sign_in participant
+    Decidim::Gamification.set_score(participant, :attended_meetings, 2)
+
+    post "#{meeting_path}/registration"
+    registration = meeting.registrations.find_by!(user: participant)
+    expect(attendance_score).to eq(2)
+
+    2.times { Decidim::ContentReview::ReviewMeetingRegistrations.call(meeting, [registration.id], "confirmed") }
+    expect(attendance_score).to eq(3)
+
+    delete "#{meeting_path}/registration"
+    expect(attendance_score).to eq(2)
+    expect(meeting.registrations.exists?(registration.id)).to be(false)
+  end
+
+  it "preserves historical points when confirming and cancelling a migrated registration" do
+    sign_in participant
+    Decidim::Gamification.set_score(participant, :attended_meetings, 2)
+    registration = create(:registration, meeting:, user: participant, attendance_score_awarded: nil)
+
+    Decidim::ContentReview::ReviewMeetingRegistrations.call(meeting, [registration.id], "confirmed")
+    expect(registration.reload).to be_approval_confirmed
+    expect(attendance_score).to eq(2)
+
+    delete "#{meeting_path}/registration"
+    expect(attendance_score).to eq(2)
+  end
+
+  it "preserves other points when approval is disabled before withdrawing interest" do
+    sign_in participant
+    Decidim::Gamification.set_score(participant, :attended_meetings, 2)
+    post "#{meeting_path}/registration"
+    component.update!(settings: component.settings.to_h.merge(require_registration_approval: false))
+
+    delete "#{meeting_path}/registration"
+    expect(attendance_score).to eq(2)
+    expect(meeting.registrations.exists?(user: participant)).to be(false)
+  end
+
+  def attendance_score
+    Decidim::Gamification.status_for(participant, :attended_meetings).score
+  end
+
   it "registers interest without sending a confirmation, exposing the code, or making the participant public" do
     sign_in participant
     allow(Decidim::EventsManager).to receive(:publish).and_call_original

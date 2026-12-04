@@ -8,7 +8,7 @@ module Decidim
       def create_registration
         return super unless meeting.registration_approval_required?
 
-        @registration = meeting.registrations.create!(user: current_user, approval_status: :interest, public_participation: false)
+        @registration = meeting.registrations.create!(user: current_user, approval_status: :interest, public_participation: false, attendance_score_awarded: false)
       end
 
       def send_email_confirmation
@@ -26,7 +26,10 @@ module Decidim
       end
 
       def increment_score
-        super unless meeting.registration_approval_required?
+        return if meeting.registration_approval_required?
+
+        current_user.with_lock { super }
+        registration.update!(attendance_score_awarded: true)
       end
     end
   end

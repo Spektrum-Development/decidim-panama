@@ -32,11 +32,21 @@ module Decidim
         return :no_changes if pending.empty?
         return :capacity_exceeded if decision == "confirmed" && !enough_places?(pending.size)
 
-        pending.each do |registration|
+        pending.sort_by(&:decidim_user_id).each do |registration|
           registration.update!(approval_status: decision)
+          award_attendance_score(registration)
           MeetingRegistrationNotifications.deliver_after_commit(registration)
         end
         :ok
+      end
+
+      def award_attendance_score(registration)
+        return unless registration.approval_confirmed? && registration.attendance_score_awarded == false
+
+        registration.user.with_lock do
+          Decidim::Gamification.increment_score(registration.user, :attended_meetings)
+        end
+        registration.update!(attendance_score_awarded: true)
       end
 
       def enough_places?(count)

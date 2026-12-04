@@ -4,7 +4,7 @@ module Decidim
   module ContentReview
     module MeetingApproval
       def registration_approval_required?
-        component.settings.require_registration_approval?
+        official? && component.settings.require_registration_approval?
       end
 
       def confirmed_registrations
