@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_131839) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "ltree"
   enable_extension "pg_catalog.plpgsql"
@@ -295,6 +295,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_131839) do
     t.integer "weight", default: 0, null: false
     t.integer "attachment_collection_id"
     t.string "link"
+    t.boolean "content_review_reviewed", default: false, null: false
+    t.boolean "content_review_fact_checked", default: false, null: false
     t.index ["attached_to_id", "attached_to_type"], name: "index_decidim_attachments_on_attached_to"
     t.index ["attachment_collection_id"], name: "index_decidim_attachments_on_attachment_collection_id"
   end

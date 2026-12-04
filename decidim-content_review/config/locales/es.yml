@@ -8,7 +8,18 @@ es:
             hold_participant_proposals_until_state_assigned_help: La propuesta será pública cuando se publique su respuesta con un estado asignado.
     content_review:
       admin:
+        tabs:
+          documents: "Documentos (%{count})"
+          proposals: "Propuestas (%{count})"
+        documents:
+          context: Contexto
+          empty: No se encontraron documentos subidos que coincidan con la búsqueda.
+          save: Guardar
+          saved: Se guardaron los estados de revisión del documento.
+          search: Buscar por título o nombre de archivo
+          title: Revisión de documentos
         dashboard:
+          id: ID
           answer_proposal: Responder a la propuesta
           author: Autoría
           component: Componente
@@ -22,6 +33,9 @@ es:
       admin_log:
         proposal:
           submit_for_content_review: "%{user_name} envió la propuesta %{resource_name} a revisión de contenido en %{space_name}"
+      documents:
+        fact_checked: Verificación de hechos completada
+        reviewed: Revisado
       name: Revisión de contenido
       pending: Pendiente de revisión
       submissions:

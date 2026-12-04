@@ -1,0 +1,61 @@
+<% add_decidim_page_title(t("decidim.content_review.admin.documents.title")) %>
+
+<%= render "decidim/content_review/admin/shared/header" %>
+
+<%= form_with url: documents_path, method: :get, class: "flex flex-wrap items-end gap-2 my-4" do |form| %>
+  <div>
+    <%= form.label :q, t("decidim.content_review.admin.documents.search") %>
+    <%= form.search_field :q, value: @query %>
+  </div>
+  <%= form.submit t("decidim.search.term_input_placeholder"), class: "button button__sm button__secondary" %>
+<% end %>
+
+<% if @documents.any? %>
+  <div class="table-scroll">
+    <table class="table-list">
+      <thead>
+        <tr>
+          <th scope="col"><%= t("activemodel.attributes.attachment.attachments") %></th>
+          <th scope="col"><%= t("decidim.content_review.admin.documents.context") %></th>
+          <th scope="col"><%= t("decidim.admin.actions.actions") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @documents.each do |document| %>
+          <% owner = document.attached_to %>
+          <% owner_title = translated_attribute(owner.try(:title) || owner.try(:name)).presence %>
+          <% owner_label = [owner.class.model_name.human, "##{owner.id}", owner_title].compact.join(" · ") %>
+          <tr id="<%= dom_id(document) %>">
+            <td>
+              <%= link_to attachment_title(document), document.url %>
+              <div><%= document.file.filename %></div>
+            </td>
+            <td>
+              <% if owner.is_a?(Decidim::Proposals::Proposal) %>
+                <%= link_to owner_label, Decidim::EngineRouter.admin_proxy(owner.component).proposal_path(owner) %>
+              <% else %>
+                <%= owner_label %>
+              <% end %>
+            </td>
+            <td>
+              <%= form_with scope: :document, url: document_path(document, q: @query.presence, page: params[:page]), method: :patch, namespace: dom_id(document), class: "flex flex-wrap items-center gap-3" do |form| %>
+                <%= form.label :reviewed do %>
+                  <%= form.check_box :reviewed, checked: document.content_review_reviewed? %>
+                  <%= t("decidim.content_review.documents.reviewed") %>
+                <% end %>
+                <%= form.label :fact_checked do %>
+                  <%= form.check_box :fact_checked, checked: document.content_review_fact_checked? %>
+                  <%= t("decidim.content_review.documents.fact_checked") %>
+                <% end %>
+                <%= form.submit t("decidim.content_review.admin.documents.save"), class: "button button__sm button__secondary" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= decidim_paginate @documents %>
+<% else %>
+  <p><%= t("decidim.content_review.admin.documents.empty") %></p>
+<% end %>
