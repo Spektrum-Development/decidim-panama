@@ -126,6 +126,20 @@ describe "Panama Conecta verification" do
       create(:user, :confirmed, organization:, email: "panama.test@example.org")
     end
 
+    it "shows a heading and lets the user continue without JavaScript", driver: :rack_test do
+      login_as user, scope: :user
+      visit decidim_verifications.authorizations_path
+
+      within ".authorizations-list" do
+        click_on "Panamá Conecta"
+      end
+      click_on "Send"
+
+      expect(page).to have_css("h1", exact_text: "Panamá Conecta")
+      click_on "Continue to Panamá Conecta"
+      expect(page).to have_content("You have been successfully authorized")
+    end
+
     it "verifies the user without linking a Panama Conecta identity" do
       login_as user, scope: :user
       visit decidim.root_path

@@ -39,15 +39,9 @@
             </td>
             <td>
               <%= form_with scope: :document, url: document_path(document, q: @query.presence, page: params[:page]), method: :patch, namespace: dom_id(document), class: "flex flex-wrap items-center gap-3" do |form| %>
-                <div class="flex content-start gap-3">
-                  <span>
-                    <%= form.check_box :reviewed, checked: document.content_review_reviewed? %>
-                    <%= t("decidim.content_review.documents.reviewed") %>
-                  </span>
-                  <span>
-                    <%= form.check_box :fact_checked, checked: document.content_review_fact_checked? %>
-                    <%= t("decidim.content_review.documents.fact_checked") %>
-                  </span>
+                <div class="flex flex-col items-start">
+                  <%= form.check_box :reviewed, checked: document.content_review_reviewed?, label: t("decidim.content_review.documents.reviewed"), label_options: { class: "flex gap-2" } %>
+                  <%= form.check_box :fact_checked, checked: document.content_review_fact_checked?, label: t("decidim.content_review.documents.fact_checked"), label_options: { class: "flex gap-2" } %>
                 </div>
                 <%= form.submit t("decidim.content_review.admin.documents.save"), class: "button button__sm button__secondary" %>
               <% end %>
