@@ -13,6 +13,7 @@ en:
   decidim:
     authorization_handlers:
       panama_conecta_handler:
+        auto_post_message: Redirecting to Panamá Conecta for verification...
         errors:
           not_found: Panamá Conecta verification is not complete
         explanation: Verify your identity using Panamá Conecta

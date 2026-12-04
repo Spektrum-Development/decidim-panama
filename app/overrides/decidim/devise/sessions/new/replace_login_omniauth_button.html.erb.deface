@@ -1,7 +1,9 @@
 <!-- replace "erb[loud]:contains('decidim_form_for')" -->
 
-<div class="mt-10 callout warning">
-  <%= t("devise.login.email_login_html") %>
-</div>
+<% if Dbc::PanamaConectaVerification.login_enabled? %>
+  <div class="mt-10 callout warning">
+    <%= t("devise.login.email_login_html") %>
+  </div>
+<% end %>
 
 <%= decidim_form_for(resource, namespace: "session", as: resource_name, url: session_path(resource_name), html: { class: "new_user_" }) do |f| %>
