@@ -24,7 +24,7 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
   end
 
   Decidim.omniauth_providers[:panama_conecta] = {
-    enabled: true,
+    enabled: ENV["CONECTA_LOGIN_ENABLED"].present?,
     icon_path: "media/images/panama_conecta-blanco.png"
   }
 

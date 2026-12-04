@@ -153,8 +153,13 @@ You are good to go!
 
 ## Panamá Conecta SSO
 
-The Panamá Conecta OmniAuth provider is enabled when `CONECTA_CLIENT_ID`
-and `CONECTA_CLIENT_TOKEN` are set. If `CONECTA_CLIENT_DOMAIN` is unset, the
+The Panamá Conecta integration is configured when `CONECTA_CLIENT_ID`
+and `CONECTA_CLIENT_TOKEN` are set. Set `CONECTA_LOGIN_ENABLED=true` to offer
+Panamá Conecta as a sign-in option. Leave it unset or blank to hide that option
+while keeping cédula verification available to signed-in participants. Any
+nonblank value, including `false` or `0`, enables the sign-in option.
+
+If `CONECTA_CLIENT_DOMAIN` is unset, the
 current Decidim request host is used as the client domain. The client token is
 sent to Panamá Conecta's `service-sso` endpoint and as the login `accessToken`.
 
@@ -162,6 +167,7 @@ sent to Panamá Conecta's `service-sso` endpoint and as the login `accessToken`.
 | --- | --- | --- | --- |
 | `CONECTA_CLIENT_ID` | Yes | — | Registered client ID required by the provider configuration. |
 | `CONECTA_CLIENT_TOKEN` | Yes | — | Registered `clientSecretToken`; sent in the `service-sso` JSON body and login URL. |
+| `CONECTA_LOGIN_ENABLED` | No | Unset | Shows the Panamá Conecta sign-in option when set to a nonblank value. |
 | `CONECTA_CLIENT_DOMAIN` | No | Current request host | Optional registered Decidim domain; used as OmniAuth's public host and the API request's `Referer`. |
 | `CONECTA_SITE` | No | `https://qapanamaconecta.aig.gob.pa` | Panamá Conecta login site; also sent as the `Origin` header to its API. |
 | `CONECTA_API_SITE` | No | `https://apiqapanamaconecta.aig.gob.pa:8443` | Base URL for the `service-sso` and user-info API requests. |
@@ -176,6 +182,7 @@ environment file or secret manager, not in source control):
 ```sh
 CONECTA_CLIENT_ID=your-client-id
 CONECTA_CLIENT_TOKEN=your-client-secret-token
+# CONECTA_LOGIN_ENABLED=true
 CONECTA_CLIENT_DOMAIN=https://your-decidim-domain.example
 # Panamá Conecta environment URLs:
 CONECTA_SITE=https://the-panama-conecta-domain
