@@ -23,8 +23,8 @@ RSpec.describe "Document review" do
     get public_path
     page = Capybara.string(response.body)
     expect(page).to have_css("#{document_selector} a[href]")
-    not_reviewed = page.find("#{document_selector} .label", exact_text: "Not reviewed", normalize_ws: true)
-    expect(not_reviewed).to have_css('svg[aria-hidden="true"] use[href$="#ri-question-line"]', visible: :all)
+    not_reviewed = page.find("#{document_selector} .label", exact_text: "Document under review", normalize_ws: true)
+    expect(not_reviewed).to have_css('svg[aria-hidden="true"] use[href$="#ri-alert-line"]', visible: :all)
 
     sign_in reviewer
     get admin_path, params: { q: "Budget appendix" }
@@ -44,8 +44,8 @@ RSpec.describe "Document review" do
     reviewed = page.find("#{document_selector} .label", exact_text: "Reviewed", normalize_ws: true)
     fact_checked = page.find("#{document_selector} .label", exact_text: "Fact checked", normalize_ws: true)
     expect(reviewed).to have_css('svg[aria-hidden="true"] use[href$="#ri-checkbox-circle-line"]', visible: :all)
-    expect(fact_checked).to have_css('svg[aria-hidden="true"] use[href$="#ri-shield-check-line"]', visible: :all)
-    expect(page).to have_no_css("#{document_selector} .label", exact_text: "Not reviewed", normalize_ws: true)
+    expect(fact_checked).to have_css('svg[aria-hidden="true"] use[href$="#ri-draft-line"]', visible: :all)
+    expect(page).to have_no_css("#{document_selector} .label", exact_text: "Document under review", normalize_ws: true)
     download = page.find("#{document_selector} a[href]")
     get URI.parse(download[:href]).request_uri
     expect(response).to have_http_status(:ok)
@@ -55,6 +55,48 @@ RSpec.describe "Document review" do
     expect(response).to have_http_status(:see_other)
     expect(document.reload).not_to be_content_review_reviewed
     expect(document).not_to be_content_review_fact_checked
+  end
+
+  it "filters documents by review status and preserves the selection after saving" do
+    reviewed = create(:attachment, :with_pdf, attached_to: proposal, content_review_reviewed: true)
+    fact_checked = create(:attachment, :with_pdf, attached_to: proposal, content_review_fact_checked: true)
+    both = create(:attachment, :with_pdf, attached_to: proposal, content_review_reviewed: true, content_review_fact_checked: true)
+
+    sign_in reviewer
+    get admin_path
+    page = Capybara.string(response.body)
+    expect(page).to have_select("Review status", options: ["Show all", "Hide reviewed", "Hide fact checked", "Hide reviewed & fact checked"], selected: "Hide reviewed & fact checked")
+    expect(page).to have_link("Documents (1)")
+    expect(page).to have_css("tbody tr", count: 1)
+
+    get admin_path, params: { status_filter: "hide_fact_checked" }
+    page = Capybara.string(response.body)
+    expect(page).to have_select("Review status", selected: "Hide fact checked")
+    expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(reviewed)}")
+    expect(page).to have_css("tbody tr", count: 2)
+
+    get admin_path, params: { status_filter: "hide_reviewed" }
+    page = Capybara.string(response.body)
+    expect(page).to have_select("Review status", selected: "Hide reviewed")
+    expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(fact_checked)}")
+    expect(page).to have_css("tbody tr", count: 2)
+
+    get admin_path, params: { status_filter: "show_all", q: "Budget appendix" }
+    page = Capybara.string(response.body)
+    expect(page).to have_css("tbody tr", count: 1)
+    form = page.find("tbody form")
+    patch form[:action], params: { document: { reviewed: "1", fact_checked: "0" } }
+    follow_redirect!
+    page = Capybara.string(response.body)
+    expect(page).to have_select("Review status", selected: "Show all")
+    expect(page).to have_link("Documents (0)")
+    expect(page).to have_field("q", with: "Budget appendix")
+    expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(document)}")
+
+    get admin_path, params: { status_filter: "show_all" }
+    page = Capybara.string(response.body)
+    expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(both)}")
+    expect(page).to have_css("tbody tr", count: 4)
   end
 
   it "excludes documents from other organizations and prevents updating them" do

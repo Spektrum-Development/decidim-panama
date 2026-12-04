@@ -14,5 +14,13 @@ window.Stimulus.register(
   PanamaConectaAutoSubmitController
 );
 
+class SubmitOnChangeController extends Controller {
+  submit() {
+    this.element.requestSubmit();
+  }
+}
+
+window.Stimulus.register("submit-on-change", SubmitOnChangeController);
+
 // Load images
 require.context("../../images", true);

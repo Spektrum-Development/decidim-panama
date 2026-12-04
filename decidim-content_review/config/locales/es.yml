@@ -14,9 +14,14 @@ es:
         documents:
           context: Contexto
           empty: No se encontraron documentos subidos que coincidan con la búsqueda.
+          hide_fact_checked: Ocultar documentos con verificación de hechos
+          hide_reviewed: Ocultar documentos revisados
+          hide_reviewed_and_fact_checked: Ocultar documentos revisados o con verificación de hechos
           save: Guardar
           saved: Se guardaron los estados de revisión del documento.
           search: Buscar por título o nombre de archivo
+          show_all: Mostrar todos
+          status_filter: Estado de revisión
           title: Revisión de documentos
         dashboard:
           id: ID

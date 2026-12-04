@@ -4,9 +4,11 @@ module Decidim
   module ContentReview
     module Admin
       class ApplicationController < Decidim::Admin::ApplicationController
+        PENDING_DOCUMENT_STATUSES = { content_review_reviewed: false, content_review_fact_checked: false }.freeze
+
         layout "decidim/admin/application"
         helper Decidim::PaginateHelper
-        helper_method :pending_proposal_count, :uploaded_document_count
+        helper_method :pending_proposal_count, :pending_document_count
 
         private
 
@@ -14,8 +16,8 @@ module Decidim
           @pending_proposals ? @pending_proposals.total_count : pending_proposals.count
         end
 
-        def uploaded_document_count
-          organization_document_ids.size
+        def pending_document_count
+          uploaded_documents.where(id: organization_document_ids, **PENDING_DOCUMENT_STATUSES).count
         end
 
         def pending_proposals

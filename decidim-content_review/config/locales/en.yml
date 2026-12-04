@@ -14,9 +14,14 @@ en:
         documents:
           context: Context
           empty: No matching uploaded documents.
+          hide_fact_checked: Hide fact checked
+          hide_reviewed: Hide reviewed
+          hide_reviewed_and_fact_checked: Hide reviewed & fact checked
           save: Save
           saved: Document review statuses saved.
           search: Search by title or filename
+          show_all: Show all
+          status_filter: Review status
           title: Document review
         dashboard:
           id: ID

@@ -2,10 +2,13 @@
 
 <%= render "decidim/content_review/admin/shared/header" %>
 
-<%= form_with url: documents_path, method: :get, class: "flex flex-wrap items-end gap-2 my-4" do |form| %>
+<%= form_with url: documents_path, method: :get, class: "flex flex-wrap items-center gap-2 my-4 form-defaults", data: { controller: "submit-on-change" } do |form| %>
   <div>
-    <%= form.label :q, t("decidim.content_review.admin.documents.search") %>
-    <%= form.search_field :q, value: @query %>
+    <%= form.search_field t("decidim.content_review.admin.documents.search"), value: @query, label_options: { class: "flex gap-2 items-center" } %>
+  </div>
+  <div>
+    <%= label_tag :status_filter, t("decidim.content_review.admin.documents.status_filter") %>
+    <%= select_tag :status_filter, options_for_select(status_filter_options, @status_filter), data: { action: "change->submit-on-change#submit" } %>
   </div>
   <%= form.submit t("decidim.search.term_input_placeholder"), class: "button button__sm button__secondary" %>
 <% end %>
@@ -38,7 +41,7 @@
               <% end %>
             </td>
             <td>
-              <%= form_with scope: :document, url: document_path(document, q: @query.presence, page: params[:page]), method: :patch, namespace: dom_id(document), class: "flex flex-wrap items-center gap-3" do |form| %>
+              <%= form_with scope: :document, url: document_path(document, document_list_params), method: :patch, namespace: dom_id(document), class: "flex flex-wrap items-center gap-3" do |form| %>
                 <div class="flex flex-col items-start">
                   <%= form.check_box :reviewed, checked: document.content_review_reviewed?, label: t("decidim.content_review.documents.reviewed"), label_options: { class: "flex gap-2" } %>
                   <%= form.check_box :fact_checked, checked: document.content_review_fact_checked?, label: t("decidim.content_review.documents.fact_checked"), label_options: { class: "flex gap-2" } %>

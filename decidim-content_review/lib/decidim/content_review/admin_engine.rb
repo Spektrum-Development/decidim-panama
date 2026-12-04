@@ -32,7 +32,7 @@ module Decidim
                         decidim_admin_content_review.root_path,
                         active: is_active_link?(decidim_admin_content_review.root_path, :exclusive)
           menu.add_item :documents,
-                        I18n.t("decidim.content_review.admin.tabs.documents", count: uploaded_document_count),
+                        I18n.t("decidim.content_review.admin.tabs.documents", count: pending_document_count),
                         decidim_admin_content_review.documents_path,
                         active: is_active_link?(decidim_admin_content_review.documents_path, :exclusive)
         end
