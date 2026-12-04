@@ -101,6 +101,7 @@ RSpec.describe "Content review publication" do
     expect(response).to have_http_status(:ok)
     page = Capybara.string(response.body)
     expect(page).to have_text("Each proposal becomes public as soon as its answer is published.")
+    expect(page).to have_link("Proposals (2)")
     expect(page).to have_css("tbody tr", count: 2)
     row = page.first("tbody tr")
     expect(row).to have_link(Decidim::Proposals::ProposalPresenter.new(proposal).title, href: "#{admin_collection}/#{proposal.id}")

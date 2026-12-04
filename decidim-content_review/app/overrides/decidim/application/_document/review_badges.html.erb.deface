@@ -1,0 +1,5 @@
+<!-- insert_bottom "div.card__list-content" -->
+
+<% if document.file? && Decidim::ContentReview::DocumentReview.participant_proposal?(document.attached_to) %>
+  <%= render "decidim/content_review/documents/review_badges", document: %>
+<% end %>

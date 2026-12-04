@@ -8,7 +8,25 @@ es:
             hold_participant_proposals_until_state_assigned_help: La propuesta será pública cuando se publique su respuesta con un estado asignado.
     content_review:
       admin:
+        tabs:
+          documents: "Documentos (%{count})"
+          proposals: "Propuestas (%{count})"
+        documents:
+          context: Contexto
+          empty: No se encontraron documentos subidos que coincidan con la búsqueda.
+          hide_fact_checked: Ocultar documentos con verificación de hechos
+          hide_reviewed: Ocultar documentos revisados
+          hide_reviewed_and_fact_checked: Ocultar documentos con revisión y verificación de hechos
+          hide_reviewed_or_fact_checked: Ocultar documentos revisados o con verificación de hechos
+          save: Guardar
+          save_failed: No se pudieron guardar los estados de revisión del documento.
+          saved: Se guardaron los estados de revisión del documento.
+          search: Buscar por título o nombre de archivo
+          show_all: Mostrar todos
+          status_filter: Estado de revisión
+          title: Revisión de documentos
         dashboard:
+          id: ID
           answer_proposal: Responder a la propuesta
           author: Autoría
           component: Componente
@@ -20,8 +38,17 @@ es:
           space: Espacio participativo
           updated_at: Última actualización
       admin_log:
+        document:
+          clear_document_fact_checked: "%{user_name} quitó la verificación de hechos de %{resource_name}"
+          clear_document_reviewed: "%{user_name} quitó el estado Revisado de %{resource_name}"
+          mark_document_fact_checked: "%{user_name} marcó %{resource_name} como verificado"
+          mark_document_reviewed: "%{user_name} marcó %{resource_name} como revisado"
         proposal:
           submit_for_content_review: "%{user_name} envió la propuesta %{resource_name} a revisión de contenido en %{space_name}"
+      documents:
+        fact_checked: Verificación de hechos completada
+        not_reviewed: Documento en revisión
+        reviewed: Revisado
       name: Revisión de contenido
       pending: Pendiente de revisión
       submissions:

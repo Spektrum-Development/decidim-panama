@@ -8,7 +8,25 @@ en:
             hold_participant_proposals_until_state_assigned_help: The proposal becomes public when its answer with an assigned state is published.
     content_review:
       admin:
+        tabs:
+          documents: "Documents (%{count})"
+          proposals: "Proposals (%{count})"
+        documents:
+          context: Context
+          empty: No matching uploaded documents.
+          hide_fact_checked: Hide fact checked
+          hide_reviewed: Hide reviewed
+          hide_reviewed_and_fact_checked: Hide reviewed and fact checked
+          hide_reviewed_or_fact_checked: Hide reviewed or fact checked
+          save: Save
+          save_failed: Document review statuses could not be saved.
+          saved: Document review statuses saved.
+          search: Search by title or filename
+          show_all: Show all
+          status_filter: Review status
+          title: Document review
         dashboard:
+          id: ID
           answer_proposal: Answer proposal
           author: Author
           component: Component
@@ -20,8 +38,17 @@ en:
           space: Participatory space
           updated_at: Last updated
       admin_log:
+        document:
+          clear_document_fact_checked: "%{user_name} cleared Fact checked on %{resource_name}"
+          clear_document_reviewed: "%{user_name} cleared Reviewed on %{resource_name}"
+          mark_document_fact_checked: "%{user_name} marked %{resource_name} as Fact checked"
+          mark_document_reviewed: "%{user_name} marked %{resource_name} as Reviewed"
         proposal:
           submit_for_content_review: "%{user_name} submitted the proposal %{resource_name} for content review in %{space_name}"
+      documents:
+        fact_checked: Fact checked
+        not_reviewed: Document under review
+        reviewed: Reviewed
       name: Content review
       pending: Pending review
       submissions:

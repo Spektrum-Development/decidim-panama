@@ -26,7 +26,18 @@ bin/rails db:migrate
 ```
 
 Run the Content Review specs with
-`bundle exec rspec decidim-content_review/spec/`.
+`env -u DEBUG bundle exec rspec decidim-content_review/spec/`.
+
+The **Documents** tab lists files attached to participant proposals, including
+images. The tab count includes uploads with neither **Reviewed** nor **Fact checked**
+set. Setting or clearing either status records the administrator, time, and action
+in **Admin activity log**. The labels leave download access unchanged.
+
+Before retiring the legacy document-hold override, check original uploads protected
+by private notes, including `Revisado <url>` substitutions. Retain the approved
+library copy, restrict or remove the original through the approved procedure, and
+verify that its direct URLs are inaccessible before sharing the library link.
+Private notes are retained as audit history.
 
 ## Sign-in landing
 

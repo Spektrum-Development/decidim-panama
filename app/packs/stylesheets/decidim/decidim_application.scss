@@ -9,3 +9,15 @@
 
 @use "./dbc/base";
 @use "./dbc/login";
+
+.label {
+  &.warning {
+    fill: var(--warning);
+  }
+  &.alert {
+    fill: var(--alert);
+  }
+  &.success {
+    fill: var(--success);
+  }
+}

@@ -7,6 +7,16 @@ require "rails_helper"
 # file should be updated to match any change/bug fix introduced in the core
 checksums = [
   {
+    package: "decidim-core",
+    files: {
+      "/app/cells/decidim/documents_panel_cell.rb" => "d989d0f54dfc68ec84a1512b322fc210",
+      "/app/cells/decidim/images_panel/show.erb" => "f6bd65b76e3b76cfb4ef3e27dc1425f4",
+      "/app/cells/decidim/images_panel_cell.rb" => "9ed334802ab74a8cd8fe9804313fc3d3",
+      "/app/presenters/decidim/admin_log/attachment_presenter.rb" => "54f21dec54fbea236d5d53974ccd807c",
+      "/app/views/decidim/application/_document.html.erb" => "0a72a1264dda68add5c4a439cc09f0d4"
+    }
+  },
+  {
     package: "decidim-proposals",
     files: {
       "/app/commands/decidim/proposals/admin/answer_proposal.rb" => "04a1391daacc5f82eaffd675fde73b8f",

@@ -1,5 +1,6 @@
 <div class="layout-container">
   <div class="row column">
+    <h1 class="title-decorator"><%= t("decidim.authorization_handlers.panama_conecta_handler.name") %></h1>
     <p class="my-8"><%= image_pack_tag("media/images/panama_conecta.png", alt: "Panamá Conecta") %></p>
     <p class="my-8 mx-4"><%= t("decidim.authorization_handlers.panama_conecta_handler.auto_post_message") %></p>
 
@@ -7,16 +8,8 @@
       <p><%= t("decidim.authorization_handlers.panama_conecta_handler.login_with_panama_conecta") %></p>
     <% end %>
 
-    <%= form_with url: "/users/auth/panama_conecta", method: :post, local: true, id: "panama-conecta-auth-form", data: { turbo: false } do %>
-      <%= button_tag "Continue to Panamá Conecta", type: :submit, class: "button button__lg button__secondary" %>
+    <%= form_with url: "/users/auth/panama_conecta", method: :post, local: true, id: "panama-conecta-auth-form", data: { controller: "panama-conecta-auto-submit", turbo: false } do %>
+      <%= button_tag t("decidim.authorization_handlers.panama_conecta_handler.continue"), type: :submit, class: "button button__lg button__secondary" %>
     <% end %>
   </div>
 </div>
-
-<script nonce="true">
-//<![CDATA[
-
-  document.getElementById("panama-conecta-auth-form").requestSubmit();
-
-//]]>
-</script>

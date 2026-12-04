@@ -1,0 +1,60 @@
+<% add_decidim_page_title(t("decidim.content_review.admin.documents.title")) %>
+
+<%= render "decidim/content_review/admin/shared/header" %>
+
+<%= form_with url: documents_path, method: :get, class: "flex flex-wrap items-center gap-2 my-4 form-defaults", data: { controller: "submit-on-change" } do |form| %>
+  <div>
+    <%= form.search_field :q, value: @query, label: t("decidim.content_review.admin.documents.search"), label_options: { class: "flex gap-2 items-center" } %>
+  </div>
+  <div>
+    <%= label_tag :status_filter, t("decidim.content_review.admin.documents.status_filter") %>
+    <%= select_tag :status_filter, options_for_select(status_filter_options, @status_filter), data: { action: "change->submit-on-change#submit" } %>
+  </div>
+  <%= form.submit t("decidim.search.term_input_placeholder"), class: "button button__sm button__secondary" %>
+<% end %>
+
+<% if @documents.any? %>
+  <div class="table-scroll">
+    <table class="table-list">
+      <thead>
+        <tr>
+          <th scope="col"><%= t("activemodel.attributes.attachment.attachments") %></th>
+          <th scope="col" class="!text-left"><%= t("decidim.content_review.admin.documents.context") %></th>
+          <th scope="col"><%= t("decidim.admin.actions.actions") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @documents.each do |document| %>
+          <% owner = document.attached_to %>
+          <% owner_title = translated_attribute(owner.try(:title) || owner.try(:name)).presence %>
+          <% owner_label = [owner.class.model_name.human, "##{owner.id}", owner_title].compact.join(" · ") %>
+          <tr id="<%= dom_id(document) %>">
+            <td>
+              <%= link_to attachment_title(document), document.url %>
+              <div><%= document.file.filename %></div>
+            </td>
+            <td class="!text-left">
+              <% if owner.is_a?(Decidim::Proposals::Proposal) %>
+                <%= link_to owner_label, Decidim::EngineRouter.admin_proxy(owner.component).proposal_path(owner) %>
+              <% else %>
+                <%= owner_label %>
+              <% end %>
+            </td>
+            <td>
+              <%= form_with scope: :document, url: document_path(document, document_list_params), method: :patch, namespace: dom_id(document), class: "flex flex-wrap items-center gap-3" do |form| %>
+                <div class="flex flex-col items-start">
+                  <%= form.check_box :reviewed, checked: document.content_review_reviewed?, label: t("decidim.content_review.documents.reviewed"), label_options: { class: "flex gap-2" } %>
+                  <%= form.check_box :fact_checked, checked: document.content_review_fact_checked?, label: t("decidim.content_review.documents.fact_checked"), label_options: { class: "flex gap-2" } %>
+                </div>
+                <%= form.submit t("decidim.content_review.admin.documents.save"), class: "button button__sm button__secondary" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <%= decidim_paginate @documents %>
+<% else %>
+  <p><%= t("decidim.content_review.admin.documents.empty") %></p>
+<% end %>

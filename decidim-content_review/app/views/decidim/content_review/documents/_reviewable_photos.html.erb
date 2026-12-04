@@ -1,0 +1,13 @@
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+  <% photos.each do |photo| %>
+    <div id="<%= dom_id(photo) %>">
+      <%= link_to photo.big_url, target: "_blank", rel: "noopener", class: "block overflow-hidden rounded aspect-video" do %>
+        <%= image_tag photo.thumbnail_url,
+                      class: "w-full h-full object-cover",
+                      role: "presentation",
+                      "data-filename": strip_tags(translated_attribute(photo.title)) %>
+      <% end %>
+      <%= render "decidim/content_review/documents/review_badges", document: photo %>
+    </div>
+  <% end %>
+</div>

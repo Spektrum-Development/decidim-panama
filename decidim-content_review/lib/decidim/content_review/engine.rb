@@ -6,6 +6,9 @@ module Decidim
       isolate_namespace Decidim::ContentReview
 
       config.to_prepare do
+        Decidim::DocumentsPanelCell.prepend(DocumentPanelPartials)
+        Decidim::ImagesPanelCell.prepend(ImagePanelPartials)
+        Decidim::AdminLog::AttachmentPresenter.prepend(DocumentLogPresenter)
         Decidim::Proposals::Proposal.prepend(ProposalReview)
         Decidim::Proposals::AdminLog::ProposalPresenter.prepend(ProposalLogPresenter)
         Decidim::Proposals::PublishProposal.prepend(HoldProposalPublication)
