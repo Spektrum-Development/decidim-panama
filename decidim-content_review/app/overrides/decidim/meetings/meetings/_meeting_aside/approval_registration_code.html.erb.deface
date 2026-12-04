@@ -1,0 +1,3 @@
+<!-- replace "erb[silent]:contains('if registration.meeting.component.settings.registration_code_enabled')" -->
+
+<% if !meeting.registration_approval_required? && meeting.component.settings.registration_code_enabled && registration.registered? %>

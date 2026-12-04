@@ -1,0 +1,5 @@
+<!-- insert_before "erb[loud]:contains('meeting_registrations_invites_path')" -->
+
+<% if meeting.registration_approval_required? && allowed_to?(:update, :meeting, meeting:) %>
+  <%= link_to t("decidim.content_review.admin.meeting_registrations.title"), meeting_registration_approvals_path(meeting), class: "button button__sm button__transparent-secondary " %>
+<% end %>

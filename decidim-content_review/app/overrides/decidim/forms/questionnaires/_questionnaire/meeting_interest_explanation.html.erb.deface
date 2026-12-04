@@ -1,0 +1,5 @@
+<!-- insert_before "erb[loud]:contains('decidim_form_for(@form')" -->
+
+<% if questionnaire_for.is_a?(Decidim::Meetings::Meeting) && questionnaire_for.registration_approval_required? %>
+  <%= cell("decidim/announcement", t("decidim.content_review.meeting_registration.approval_explanation"), callout_class: "warning") %>
+<% end %>

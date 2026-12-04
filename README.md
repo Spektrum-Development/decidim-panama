@@ -7,7 +7,7 @@ This is the open-source repository for decidim_panama, based on [Decidim](https:
 ## Content review engine
 
 The local gem in [decidim-content_review](decidim-content_review) loads with
-the application and uses the project's locked Decidim Proposals version.
+the application and uses the project's locked Decidim Proposals and Meetings versions.
 The admin engine is mounted under `/:locale/admin/content_review`.
 
 The Proposals component setting **Hold participant proposals for review until
@@ -16,6 +16,33 @@ a proposal answer with a state. Participants can start another proposal while a
 submission is under review. When **Publish answers immediately** is enabled,
 saving the answer also publishes the proposal. Enable proposal answering in the
 component and its active step when using the hold.
+
+The Meetings component has a **Require approval for meeting registrations**
+setting, off by default, for official meetings. Apply the migrations before using it. Existing
+registrations and new requests start with approval status `interest`. The
+migration preserves Decidim's registration status and form responses and sends
+no notifications. Only confirmed registrations in an approval-enabled component
+occupy slots or qualify for check-in or public attendee displays.
+
+Confirming a new request awards its meeting badge point. Cancelling removes
+the recorded point. Older approval records keep their historical score because
+the original registrations did not record individual awards.
+
+Participants can register or withdraw their interest from the meeting page.
+The registration form keeps the meeting's questions and terms, and the meeting
+page shows the current approval status. Each status sends its own email and
+in-app notification. Confirmation includes a plain-text registration code and
+an email calendar attachment.
+
+Staff can customize the English and Spanish page and email copy in Term
+Customizer under `decidim.content_review.meeting_registration`. Notification
+copy is under `decidim.events.content_review.meeting_registration`.
+
+Staff can open **Review registrations** from a meeting's registration settings
+to filter by status, see totals, and confirm or decline requests. The CSV export
+includes registration form responses. Attendance is managed separately.
+The **Meetings** tab in global Content Review lists meetings with on-platform
+registrations and links directly to the registration page for each meeting.
 
 Add engine migrations under `decidim-content_review/db/migrate`. To install
 a new engine migration into the application and apply it, run:

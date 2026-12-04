@@ -1,0 +1,37 @@
+<% add_decidim_page_title(t("decidim.content_review.name")) %>
+<%= render "decidim/content_review/admin/shared/header" %>
+
+<div class="card">
+  <% scope = "decidim.content_review.admin.meetings" %>
+  <% if @registration_meetings.any? %>
+    <div class="table-stacked">
+      <table class="table-list">
+        <thead>
+          <tr>
+            <th scope="col"><%= t("meeting", scope:) %></th>
+            <th scope="col"><%= t("decidim.content_review.admin.dashboard.space") %></th>
+            <th scope="col"><%= t("decidim.content_review.admin.dashboard.component") %></th>
+            <th scope="col"><%= t("starts_at", scope:) %></th>
+            <th scope="col"><%= t("pending", scope:) %></th>
+            <th scope="col"><%= t("decidim.admin.actions.actions") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @registration_meetings.each do |meeting| %>
+            <tr id="<%= dom_id(meeting) %>">
+              <td><%= translated_attribute(meeting.title) %></td>
+              <td><%= translated_attribute(meeting.component.participatory_space.title) %></td>
+              <td><%= translated_attribute(meeting.component.name) %></td>
+              <td class="table-list__date"><%= l(meeting.start_time, format: :decidim_short) %></td>
+              <td><%= @pending_counts.fetch(meeting.id, 0) if meeting.registration_approval_required? %></td>
+              <td><%= link_to t("manage_registrations", scope:), manage_registrations_path(meeting), class: "button button__sm button__transparent-secondary" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%= decidim_paginate @registration_meetings %>
+  <% else %>
+    <p><%= t("empty", scope:) %></p>
+  <% end %>
+</div>

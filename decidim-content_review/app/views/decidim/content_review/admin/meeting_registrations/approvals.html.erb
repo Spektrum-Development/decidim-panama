@@ -1,0 +1,81 @@
+<% translation_scope = "decidim.content_review.admin.meeting_registrations" %>
+<% title = t("title", scope: translation_scope) %>
+<% add_decidim_page_title(title) %>
+
+<div class="item_show__header">
+  <h1 class="item_show__header-title"><%= title %></h1>
+  <div class="flex flex-wrap gap-2">
+    <%= link_to t("registration_settings", scope: translation_scope), edit_meeting_registrations_path(meeting), class: "button button__sm button__transparent-secondary" %>
+    <% if allowed_to? :validate_registration_code, :meeting, meeting: meeting %>
+      <%= link_to t("attendance", scope: translation_scope), meeting_registrations_attendees_path(meeting), class: "button button__sm button__transparent-secondary" %>
+    <% end %>
+    <% if allowed_to? :export_registrations, :meeting, meeting: meeting %>
+      <%= link_to t("export", scope: translation_scope), export_meeting_registrations_path(meeting, format: "CSV"), class: "button button__sm button__transparent-secondary" %>
+    <% end %>
+  </div>
+</div>
+
+<dl class="flex flex-wrap gap-4 mb-4">
+  <% approval_statuses.each do |status| %>
+    <div class="flex gap-2 label">
+      <dt><%= t("statuses.#{status}", scope: translation_scope) %></dt>
+      <dd><%= @status_totals.fetch(status, 0) %></dd>
+    </div>
+  <% end %>
+</dl>
+
+<%= form_with url: meeting_registration_approvals_path(meeting), method: :get, class: "flex flex-wrap items-center gap-2 mb-4 form-defaults" do |form| %>
+  <div>
+    <%= form.select :status_filter, approval_statuses.map { |status| [t("statuses.#{status}", scope: translation_scope), status] }, label: t("status", scope: translation_scope)+" ", include_blank: t("all_statuses", scope: translation_scope), selected: @status_filter %>
+  </div>
+  <%= form.submit t("filter", scope: translation_scope), class: "button button__sm button__transparent-secondary" %>
+<% end %>
+
+<% if @registrations.any? %>
+  <%= form_with url: meeting_registration_approvals_path(meeting), method: :patch do |form| %>
+    <%= form.hidden_field :status_filter, value: @status_filter, id: nil %>
+    <div class="table-stacked">
+      <table class="table-list">
+        <thead>
+          <tr>
+            <th scope="col"><%= t("select", scope: translation_scope) %></th>
+            <th scope="col"><%= t("decidim.meetings.models.registration.fields.name") %></th>
+            <th scope="col"><%= t("decidim.meetings.models.registration.fields.email") %></th>
+            <th scope="col"><%= t("status", scope: translation_scope) %></th>
+            <th scope="col"><%= t("decidim.meetings.models.registration.actions") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @registrations.each do |registration| %>
+            <tr id="<%= dom_id(registration) %>">
+              <td>
+                <% if registration.approval_interest? %>
+                  <% selection_id = "select_registration_#{registration.id}" %>
+                  <%= label_tag selection_id, t("select_registration", scope: translation_scope, name: registration.user.name), class: "sr-only" %>
+                  <%= check_box_tag "registration_ids[]", registration.id, false, id: selection_id %>
+                <% end %>
+              </td>
+              <td><%= registration.user.name %></td>
+              <td><%= registration.user.email %></td>
+              <td><%= t("statuses.#{registration.approval_status}", scope: translation_scope) %></td>
+              <td>
+                <% if registration.approval_interest? %>
+                  <%= form.button t("confirm_registration", scope: translation_scope), name: :confirm_id, value: registration.id, class: "button button__sm button__transparent-secondary" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <% if @registrations.any?(&:approval_interest?) %>
+      <div class="flex gap-2 mt-4">
+        <%= form.button t("confirm_selected", scope: translation_scope), name: :decision, value: "confirmed", class: "button button__sm button__secondary" %>
+        <%= form.button t("decline_selected", scope: translation_scope), name: :decision, value: "declined", class: "button button__sm button__transparent-secondary" %>
+      </div>
+    <% end %>
+  <% end %>
+  <%= decidim_paginate @registrations %>
+<% else %>
+  <p><%= t("empty", scope: translation_scope) %></p>
+<% end %>

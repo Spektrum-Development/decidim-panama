@@ -229,6 +229,7 @@ PATH
   remote: decidim-content_review
   specs:
     decidim-content_review (0.1.0)
+      decidim-meetings (~> 0.32.0)
       decidim-proposals (~> 0.32.0)
 
 GEM

@@ -13,6 +13,7 @@ module Decidim
       routes do
         root to: "dashboard#show"
         resources :documents, only: [:index, :update]
+        resources :meetings, only: :index
       end
 
       initializer "decidim_content_review_admin.mount_routes" do
@@ -35,6 +36,10 @@ module Decidim
                         I18n.t("decidim.content_review.admin.tabs.documents", count: pending_document_count),
                         decidim_admin_content_review.documents_path,
                         active: is_active_link?(decidim_admin_content_review.documents_path, :exclusive)
+          menu.add_item :meetings,
+                        I18n.t("decidim.content_review.admin.tabs.meetings", count: registration_meeting_count),
+                        decidim_admin_content_review.meetings_path,
+                        active: is_active_link?(decidim_admin_content_review.meetings_path, :exclusive)
         end
 
         Decidim.menu :admin_menu do |menu|

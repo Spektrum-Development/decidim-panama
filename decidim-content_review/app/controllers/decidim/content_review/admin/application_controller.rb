@@ -8,7 +8,7 @@ module Decidim
 
         layout "decidim/admin/application"
         helper Decidim::PaginateHelper
-        helper_method :pending_proposal_count, :pending_document_count
+        helper_method :pending_proposal_count, :pending_document_count, :registration_meeting_count
 
         private
 
@@ -33,6 +33,20 @@ module Decidim
 
         def reviewable_documents
           DocumentReview.for_organization(current_organization)
+        end
+
+        def registration_meeting_count
+          @registration_meetings ? @registration_meetings.total_count : registration_meetings.count
+        end
+
+        def registration_meetings
+          components = Decidim::Component.for_organization(organization: current_organization).where(manifest_name: "meetings").reorder(nil)
+          Decidim::Meetings::Meeting.not_hidden.not_withdrawn.where( # rubocop:disable Decidim/OrganizationScopedFinder -- components are scoped to the current organization
+            component: components.select(:id),
+            decidim_author_type: Decidim::Organization.name,
+            registrations_enabled: true,
+            registration_type: :on_this_platform
+          )
         end
       end
     end

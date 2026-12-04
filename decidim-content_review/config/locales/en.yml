@@ -1,16 +1,82 @@
 en:
   decidim:
     components:
+      meetings:
+        settings:
+          global:
+            require_registration_approval: Require approval for meeting registrations
       proposals:
         settings:
           global:
             hold_participant_proposals_until_state_assigned: Hold participant proposals for review until a state is assigned
             hold_participant_proposals_until_state_assigned_help: The proposal becomes public when its answer with an assigned state is published.
+    events:
+      content_review:
+        meeting_registration:
+          interest:
+            notification_title: Your interest in %{meeting_title} has been registered. Your place is not confirmed yet. We will notify you once your request has been reviewed.
+          confirmed:
+            notification_title: Your place at %{meeting_title} is confirmed.
+          declined:
+            notification_title: Thank you for your interest in %{meeting_title}. Unfortunately, we are unable to offer you a place on this occasion.
     content_review:
+      meeting_registration:
+        registration_confirmed: Your place at this meeting is confirmed.
+        registration_declined: Thank you for your interest in this meeting. Unfortunately, we are unable to offer you a place on this occasion.
+        registration_code: "Registration code: %{code}"
+        view_meeting: View meeting
+        email:
+          interest:
+            subject: Interest received for %{meeting_title}
+            body: Your interest has been registered. Your place is not confirmed yet. We will notify you once your request has been reviewed.
+          confirmed:
+            subject: Registration confirmed for %{meeting_title}
+            body: Your place at this meeting is confirmed. You can add the meeting to your calendar using the attached file.
+          declined:
+            subject: Registration update for %{meeting_title}
+            body: Thank you for your interest in this meeting. Unfortunately, we are unable to offer you a place on this occasion.
+        register_interest: Register your interest
+        approval_explanation: Submitting this form does not guarantee a place. A place is confirmed only after your request is approved.
+        interest_pending: Your interest has been registered. Your place is not confirmed yet. We will notify you once your request has been reviewed.
+        withdraw_interest: Withdraw interest
+        withdraw_confirmation: Do you want to withdraw your interest in this meeting?
+        interest_withdrawn: Your interest in this meeting has been withdrawn.
       admin:
+        meeting_registrations:
+          approval_status: Approval status
+          attendance_status: Attendance status
+          check_in_requires_confirmation: Only confirmed registrations can be marked as attended.
+          title: Review registrations
+          registration_settings: Registration settings
+          attendance: Check attendance
+          export: Export registrations and responses (CSV)
+          status: Status
+          all_statuses: All statuses
+          filter: Filter
+          select: Select
+          select_registration: Select %{name}
+          confirm_registration: Confirm registration
+          confirm_selected: Confirm selected
+          decline_selected: Decline selected
+          empty: No registrations match this status.
+          saved: Registration decisions saved.
+          no_changes: The selected registrations already have that status.
+          invalid: Select pending registrations from this meeting before applying a decision.
+          capacity_exceeded: There are not enough available places to confirm the selected registrations.
+          statuses:
+            interest: Interest
+            confirmed: Confirmed
+            declined: Declined
         tabs:
+          meetings: "Meetings (%{count})"
           documents: "Documents (%{count})"
           proposals: "Proposals (%{count})"
+        meetings:
+          meeting: Meeting
+          starts_at: Starts at
+          pending: Pending approval
+          manage_registrations: Manage registrations
+          empty: No meetings with registrations enabled.
         documents:
           context: Context
           empty: No matching uploaded documents.

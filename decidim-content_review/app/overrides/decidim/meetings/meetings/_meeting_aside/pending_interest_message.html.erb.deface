@@ -1,0 +1,5 @@
+<!-- insert_before "erb[loud]:contains('cancel_registration_meeting_button')" -->
+
+<% if approval_registration %>
+  <%= render "decidim/content_review/meetings/registration_status", registration: approval_registration %>
+<% end %>

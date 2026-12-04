@@ -1,0 +1,7 @@
+<!-- replace "erb[silent]:contains('if presenter.validated?')" -->
+
+<% if meeting.registration_approval_required? && !registration.approval_confirmed? %>
+  <div class="dropdown__button-disabled">
+    <%= t("decidim.content_review.admin.meeting_registrations.check_in_requires_confirmation") %>
+  </div>
+<% elsif presenter.validated? %>
