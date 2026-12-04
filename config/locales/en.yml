@@ -24,6 +24,7 @@ en:
           account. The platform will still verify your cédula, but it will not link
           the two accounts.
         name: Panamá Conecta
+        continue: Continue to Panamá Conecta
         panama_conecta_members_only: |-
           The participatory platform uses your cédula from Panamá Conecta to verify your citizenship.
           The platform does not keep your cédula. Instead, it saves a code made from your cédula and links that code to this account.

@@ -24,6 +24,7 @@ es:
           su cuenta. La plataforma verificará su cédula de todos modos, pero no vinculará
           las dos cuentas.
         name: Panamá Conecta
+        continue: Continuar a Panamá Conecta
         panama_conecta_members_only: |-
           La plataforma participativa usa su cédula de Panamá Conecta para verificar su ciudadanía.
           La plataforma no guarda su cédula. En su lugar, guarda un código creado a partir de su cédula y vincula ese código a esta cuenta.
