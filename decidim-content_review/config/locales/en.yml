@@ -16,7 +16,8 @@ en:
           empty: No matching uploaded documents.
           hide_fact_checked: Hide fact checked
           hide_reviewed: Hide reviewed
-          hide_reviewed_and_fact_checked: Hide reviewed or fact checked
+          hide_reviewed_and_fact_checked: Hide reviewed and fact checked
+          hide_reviewed_or_fact_checked: Hide reviewed or fact checked
           save: Save
           save_failed: Document review statuses could not be saved.
           saved: Document review statuses saved.

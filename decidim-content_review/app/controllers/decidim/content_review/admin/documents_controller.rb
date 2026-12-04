@@ -4,11 +4,14 @@ module Decidim
   module ContentReview
     module Admin
       class DocumentsController < ApplicationController
+        DEFAULT_STATUS_FILTER = "hide_reviewed_and_fact_checked"
+
         STATUS_FILTERS = {
           "show_all" => {},
           "hide_reviewed" => { content_review_reviewed: false },
           "hide_fact_checked" => { content_review_fact_checked: false },
-          "hide_reviewed_and_fact_checked" => PENDING_DOCUMENT_STATUSES
+          "hide_reviewed_or_fact_checked" => PENDING_DOCUMENT_STATUSES,
+          DEFAULT_STATUS_FILTER => { content_review_reviewed: true, content_review_fact_checked: true }
         }.freeze
 
         helper Decidim::AttachmentsHelper
@@ -18,9 +21,8 @@ module Decidim
           enforce_permission_to :update, :organization, organization: current_organization
 
           @query = params[:q].to_s.strip
-          @status_filter = params[:status_filter].presence_in(STATUS_FILTERS.keys) || "hide_reviewed_and_fact_checked"
-          candidates = reviewable_documents
-          candidates = candidates.where(STATUS_FILTERS.fetch(@status_filter))
+          @status_filter = params[:status_filter].presence_in(STATUS_FILTERS.keys) || DEFAULT_STATUS_FILTER
+          candidates = filtered_documents
 
           if @query.present?
             pattern = "%#{Decidim::Attachment.sanitize_sql_like(@query)}%"
@@ -50,6 +52,13 @@ module Decidim
         end
 
         private
+
+        def filtered_documents
+          conditions = STATUS_FILTERS.fetch(@status_filter)
+          return reviewable_documents.where.not(conditions) if @status_filter == DEFAULT_STATUS_FILTER
+
+          reviewable_documents.where(conditions)
+        end
 
         def status_filter_options
           STATUS_FILTERS.keys.map { |filter| [t("decidim.content_review.admin.documents.#{filter}"), filter] }

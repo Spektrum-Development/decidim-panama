@@ -16,7 +16,8 @@ es:
           empty: No se encontraron documentos subidos que coincidan con la búsqueda.
           hide_fact_checked: Ocultar documentos con verificación de hechos
           hide_reviewed: Ocultar documentos revisados
-          hide_reviewed_and_fact_checked: Ocultar documentos revisados o con verificación de hechos
+          hide_reviewed_and_fact_checked: Ocultar documentos con revisión y verificación de hechos
+          hide_reviewed_or_fact_checked: Ocultar documentos revisados o con verificación de hechos
           save: Guardar
           save_failed: No se pudieron guardar los estados de revisión del documento.
           saved: Se guardaron los estados de revisión del documento.

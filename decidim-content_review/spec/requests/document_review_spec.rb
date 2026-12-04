@@ -70,8 +70,14 @@ RSpec.describe "Document review" do
     sign_in reviewer
     get admin_path
     page = Capybara.string(response.body)
-    expect(page).to have_select("Review status", options: ["Show all", "Hide reviewed", "Hide fact checked", "Hide reviewed or fact checked"], selected: "Hide reviewed or fact checked")
+    expect(page).to have_select("Review status", options: ["Show all", "Hide reviewed", "Hide fact checked", "Hide reviewed or fact checked", "Hide reviewed and fact checked"], selected: "Hide reviewed and fact checked")
     expect(page).to have_link("Documents (1)")
+    expect(page).to have_no_css("##{ActionView::RecordIdentifier.dom_id(both)}")
+    expect(page).to have_css("tbody tr", count: 3)
+
+    get admin_path, params: { status_filter: "hide_reviewed_or_fact_checked" }
+    page = Capybara.string(response.body)
+    expect(page).to have_select("Review status", selected: "Hide reviewed or fact checked")
     expect(page).to have_css("tbody tr", count: 1)
 
     get admin_path, params: { status_filter: "hide_fact_checked" }

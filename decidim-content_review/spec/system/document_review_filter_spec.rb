@@ -10,7 +10,7 @@ RSpec.describe "Document review filter" do
   let(:proposal) { create(:proposal, component:) }
 
   it "applies the selected review status and includes the current search text" do
-    create(:attachment, :with_pdf, attached_to: proposal, title: { en: "Budget appendix" }, content_review_reviewed: true)
+    create(:attachment, :with_pdf, attached_to: proposal, title: { en: "Budget appendix" }, content_review_reviewed: true, content_review_fact_checked: true)
     create(:attachment, :with_pdf, attached_to: proposal, title: { en: "Meeting minutes" })
 
     switch_to_host(organization.host)
