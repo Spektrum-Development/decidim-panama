@@ -16,8 +16,9 @@ en:
           empty: No matching uploaded documents.
           hide_fact_checked: Hide fact checked
           hide_reviewed: Hide reviewed
-          hide_reviewed_and_fact_checked: Hide reviewed & fact checked
+          hide_reviewed_and_fact_checked: Hide reviewed or fact checked
           save: Save
+          save_failed: Document review statuses could not be saved.
           saved: Document review statuses saved.
           search: Search by title or filename
           show_all: Show all
@@ -36,6 +37,11 @@ en:
           space: Participatory space
           updated_at: Last updated
       admin_log:
+        document:
+          clear_document_fact_checked: "%{user_name} cleared Fact checked on %{resource_name}"
+          clear_document_reviewed: "%{user_name} cleared Reviewed on %{resource_name}"
+          mark_document_fact_checked: "%{user_name} marked %{resource_name} as Fact checked"
+          mark_document_reviewed: "%{user_name} marked %{resource_name} as Reviewed"
         proposal:
           submit_for_content_review: "%{user_name} submitted the proposal %{resource_name} for content review in %{space_name}"
       documents:

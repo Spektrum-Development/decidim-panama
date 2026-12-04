@@ -18,6 +18,7 @@ es:
           hide_reviewed: Ocultar documentos revisados
           hide_reviewed_and_fact_checked: Ocultar documentos revisados o con verificación de hechos
           save: Guardar
+          save_failed: No se pudieron guardar los estados de revisión del documento.
           saved: Se guardaron los estados de revisión del documento.
           search: Buscar por título o nombre de archivo
           show_all: Mostrar todos
@@ -36,6 +37,11 @@ es:
           space: Espacio participativo
           updated_at: Última actualización
       admin_log:
+        document:
+          clear_document_fact_checked: "%{user_name} quitó la verificación de hechos de %{resource_name}"
+          clear_document_reviewed: "%{user_name} quitó el estado Revisado de %{resource_name}"
+          mark_document_fact_checked: "%{user_name} marcó %{resource_name} como verificado"
+          mark_document_reviewed: "%{user_name} marcó %{resource_name} como revisado"
         proposal:
           submit_for_content_review: "%{user_name} envió la propuesta %{resource_name} a revisión de contenido en %{space_name}"
       documents:

@@ -1,23 +1,5 @@
 <!-- insert_bottom "div.card__list-content" -->
 
-<div class="flex flex-wrap gap-2">
-  <% if document.content_review_reviewed? || document.content_review_fact_checked? %>
-    <% if document.content_review_reviewed? %>
-      <span class="label success">
-        <%= icon "checkbox-circle-line" %>
-        <%= t("decidim.content_review.documents.reviewed") %>
-      </span>
-    <% end %>
-    <% if document.content_review_fact_checked? %>
-      <span class="label success">
-        <%= icon "draft-line" %>
-        <%= t("decidim.content_review.documents.fact_checked") %>
-      </span>
-    <% end %>
-  <% else %>
-    <span class="label warning">
-      <%= icon "alert-line" %>
-      <%= t("decidim.content_review.documents.not_reviewed") %>
-    </span>
-  <% end %>
-</div>
+<% if document.file? && Decidim::ContentReview::DocumentReview.participant_proposal?(document.attached_to) %>
+  <%= render "decidim/content_review/documents/review_badges", document: %>
+<% end %>

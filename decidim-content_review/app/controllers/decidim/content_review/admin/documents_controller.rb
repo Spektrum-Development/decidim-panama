@@ -19,7 +19,7 @@ module Decidim
 
           @query = params[:q].to_s.strip
           @status_filter = params[:status_filter].presence_in(STATUS_FILTERS.keys) || "hide_reviewed_and_fact_checked"
-          candidates = uploaded_documents.where(id: organization_document_ids)
+          candidates = reviewable_documents
           candidates = candidates.where(STATUS_FILTERS.fetch(@status_filter))
 
           if @query.present?
@@ -33,19 +33,20 @@ module Decidim
         def update
           enforce_permission_to :update, :organization, organization: current_organization
 
-          document = uploaded_documents.find(params[:id])
-          raise ActiveRecord::RecordNotFound unless document.organization == current_organization
-
+          document = reviewable_documents.find(params[:id])
           statuses = params.expect(document: [:reviewed, :fact_checked])
-          # Update only review metadata. Attachment saves reprocess file metadata.
-          saved = document.update(
-            content_review_reviewed: statuses[:reviewed] == "1",
-            content_review_fact_checked: statuses[:fact_checked] == "1"
+          DocumentReview.update_statuses!(
+            document,
+            current_user,
+            reviewed: statuses[:reviewed] == "1",
+            fact_checked: statuses[:fact_checked] == "1"
           )
-          raise ActiveRecord::RecordNotFound unless saved
 
           redirect_to documents_path(document_list_params),
                       notice: t("decidim.content_review.admin.documents.saved"), status: :see_other
+        rescue ActiveRecord::RecordNotSaved, ActiveRecord::RecordInvalid
+          redirect_to documents_path(document_list_params),
+                      alert: t("decidim.content_review.admin.documents.save_failed"), status: :see_other
         end
 
         private

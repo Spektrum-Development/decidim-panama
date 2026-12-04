@@ -38,6 +38,10 @@ RSpec.describe "Document review" do
     patch form[:action], params: { document: { reviewed: "1", fact_checked: "1" } }
     expect(response).to have_http_status(:see_other)
 
+    get "/en/admin/logs"
+    expect(response.body).to include("marked", "as Reviewed", "as Fact checked")
+    expect(Decidim::ActionLog.where(resource: document, user: reviewer, action: %w(mark_document_reviewed mark_document_fact_checked)).count).to eq(2)
+
     sign_out reviewer
     get public_path
     page = Capybara.string(response.body)
@@ -55,6 +59,7 @@ RSpec.describe "Document review" do
     expect(response).to have_http_status(:see_other)
     expect(document.reload).not_to be_content_review_reviewed
     expect(document).not_to be_content_review_fact_checked
+    expect(Decidim::ActionLog.where(resource: document, user: reviewer, action: %w(clear_document_reviewed clear_document_fact_checked)).count).to eq(2)
   end
 
   it "filters documents by review status and preserves the selection after saving" do
@@ -65,7 +70,7 @@ RSpec.describe "Document review" do
     sign_in reviewer
     get admin_path
     page = Capybara.string(response.body)
-    expect(page).to have_select("Review status", options: ["Show all", "Hide reviewed", "Hide fact checked", "Hide reviewed & fact checked"], selected: "Hide reviewed & fact checked")
+    expect(page).to have_select("Review status", options: ["Show all", "Hide reviewed", "Hide fact checked", "Hide reviewed or fact checked"], selected: "Hide reviewed or fact checked")
     expect(page).to have_link("Documents (1)")
     expect(page).to have_css("tbody tr", count: 1)
 
@@ -100,7 +105,7 @@ RSpec.describe "Document review" do
   end
 
   it "excludes documents from other organizations and prevents updating them" do
-    other_document = create(:attachment, :with_pdf, title: { en: "Another organization’s budget" })
+    other_document = create(:attachment, :with_pdf, attached_to: create(:proposal), title: { en: "Another organization’s budget" })
 
     sign_in reviewer
     get admin_path
@@ -110,6 +115,48 @@ RSpec.describe "Document review" do
     patch "#{admin_path}/#{other_document.id}", params: { document: { reviewed: "1", fact_checked: "1" } }
     expect(response).to have_http_status(:not_found)
     expect(other_document.reload).not_to be_content_review_reviewed
+  end
+
+  it "counts photos, excludes official and meeting uploads, and shows badges on participant photos" do
+    photo = create(:attachment, :with_image, attached_to: proposal, title: { en: "Participant photo" })
+    official = create(:proposal, :official, component:)
+    official_upload = create(:attachment, :with_pdf, attached_to: official, title: { en: "Official document" })
+    meeting_upload = create(:attachment, :with_pdf, attached_to: create(:proposal, :official_meeting, component:))
+    process_upload = create(:attachment, :with_pdf, attached_to: process)
+
+    sign_in reviewer
+    get admin_path
+    page = Capybara.string(response.body)
+    expect(page).to have_link("Documents (2)")
+    expect(page).to have_text("Participant photo")
+    [official_upload, meeting_upload, process_upload].each do |upload|
+      expect(page).to have_no_css("##{ActionView::RecordIdentifier.dom_id(upload)}")
+    end
+
+    patch "#{admin_path}/#{official_upload.id}", params: { document: { reviewed: "1", fact_checked: "1" } }
+    expect(response).to have_http_status(:not_found)
+
+    patch "#{admin_path}/#{photo.id}", params: { document: { reviewed: "1", fact_checked: "0" } }
+    expect(response).to have_http_status(:see_other)
+    sign_out reviewer
+    get public_path
+    page = Capybara.string(response.body)
+    expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(photo)} .label", exact_text: "Reviewed", normalize_ws: true, visible: :all)
+
+    get public_path.sub(%r{/\d+\z}, "/#{official.id}")
+    page = Capybara.string(response.body)
+    expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(official_upload)} a[href]")
+    expect(page).to have_no_css("##{ActionView::RecordIdentifier.dom_id(official_upload)} .label")
+  end
+
+  it "keeps the previous status if the audit entry cannot be saved" do
+    allow(Decidim::ActionLogger).to receive(:log).with("mark_document_reviewed", reviewer, document, nil).and_raise(ActiveRecord::RecordInvalid)
+    sign_in reviewer
+    patch "#{admin_path}/#{document.id}", params: { document: { reviewed: "1", fact_checked: "0" } }
+    expect(response).to have_http_status(:see_other)
+    follow_redirect!
+    expect(response.body).to include("Document review statuses could not be saved.")
+    expect(document.reload).not_to be_content_review_reviewed
   end
 
   it "denies review updates from participants" do
