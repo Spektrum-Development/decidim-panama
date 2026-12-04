@@ -17,8 +17,11 @@ module Decidim
         Decidim::Meetings::CloseMeetingForm.prepend(ApprovedMeetingAttendeeCount)
         Decidim::Meetings::Admin::CloseMeetingForm.prepend(ApprovedMeetingAttendeeCount)
         Decidim::Meetings::Admin::MeetingRegistrationsForm.prepend(ApprovedMeetingCapacity)
+        Decidim::Meetings::Admin::RegistrationsController.prepend(AdminMeetingRegistrationApprovals)
+        Decidim::Meetings::RegistrationSerializer.prepend(AdminRegistrationApprovalExport)
         Decidim::Meetings::Admin::ValidateRegistrationCodeForm.prepend(ValidateApprovedRegistrationCode)
         Decidim::Meetings::Admin::MarkAsAttendee.prepend(MarkApprovedAttendee)
+        Decidim::Meetings::Admin::RegistrationsAttendeesController.prepend(AdminMeetingAttendeeCheckIn)
         Decidim::Meetings::DownloadYourDataRegistrationSerializer.prepend(RegistrationApprovalExport)
         Decidim::DocumentsPanelCell.prepend(DocumentPanelPartials)
         Decidim::ImagesPanelCell.prepend(ImagePanelPartials)
@@ -41,6 +44,13 @@ module Decidim
       initializer "decidim_content_review.meeting_settings" do
         Decidim.component_registry.find(:meetings).settings(:global) do |settings|
           settings.attribute :require_registration_approval, type: :boolean, default: false
+        end
+      end
+
+      initializer "decidim_content_review.meeting_approval_routes" do
+        Decidim::Meetings::AdminEngine.routes do
+          get "meetings/:meeting_id/registrations/approval", to: "registrations#approvals", as: :meeting_registration_approvals
+          patch "meetings/:meeting_id/registrations/approval", to: "registrations#update_approvals"
         end
       end
 

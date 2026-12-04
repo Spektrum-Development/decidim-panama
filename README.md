@@ -29,8 +29,12 @@ The registration form keeps the meeting's questions and terms, and the meeting
 page shows a pending message after submission. Staff can customize the English
 and Spanish text in Term Customizer under `decidim.content_review.meeting_registration`.
 
-Keep the setting off on live components until admin approval actions,
-participant confirmation and decline screens, and notifications in
+Staff can open **Review registrations** from a meeting's registration settings
+to filter by status, see totals, and confirm or decline requests. The CSV export
+includes registration form responses. Attendance is managed separately.
+
+Keep the setting off on live components until participant confirmation and
+decline screens and notifications in
 [issue #24](https://github.com/Spektrum-Development/decidim-panama/issues/24)
 are implemented.
 

@@ -1,0 +1,8 @@
+<!-- replace "th:has(erb[loud]:contains('models.registration.fields.status'))" -->
+
+<% if meeting.registration_approval_required? %>
+  <th scope="col"><%= t("decidim.content_review.admin.meeting_registrations.attendance_status") %></th>
+  <th scope="col"><%= t("decidim.content_review.admin.meeting_registrations.approval_status") %></th>
+<% else %>
+  <th scope="col"><%= t("models.registration.fields.status", scope: "decidim.meetings") %></th>
+<% end %>

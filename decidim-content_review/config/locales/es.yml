@@ -19,6 +19,31 @@ es:
         withdraw_confirmation: ¿Quieres retirar tu interés en esta reunión?
         interest_withdrawn: Has retirado tu interés en esta reunión.
       admin:
+        meeting_registrations:
+          approval_status: Estado de aprobación
+          attendance_status: Estado de asistencia
+          check_in_requires_confirmation: Solo se puede marcar la asistencia de las inscripciones confirmadas.
+          title: Revisar inscripciones
+          registration_settings: Configuración de inscripciones
+          attendance: Comprobar asistencia
+          export: Exportar inscripciones y respuestas (CSV)
+          status: Estado
+          all_statuses: Todos los estados
+          filter: Filtrar
+          select: Seleccionar
+          select_registration: Seleccionar a %{name}
+          confirm_registration: Confirmar inscripción
+          confirm_selected: Confirmar selección
+          decline_selected: Rechazar selección
+          empty: No hay inscripciones con este estado.
+          saved: Se han guardado las decisiones sobre las inscripciones.
+          no_changes: Las inscripciones seleccionadas ya tienen ese estado.
+          invalid: Selecciona inscripciones pendientes de esta reunión antes de aplicar una decisión.
+          capacity_exceeded: No hay suficientes plazas disponibles para confirmar las inscripciones seleccionadas.
+          statuses:
+            interest: Interés
+            confirmed: Confirmada
+            declined: Rechazada
         tabs:
           documents: "Documentos (%{count})"
           proposals: "Propuestas (%{count})"

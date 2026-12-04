@@ -113,6 +113,16 @@ RSpec.describe "Meeting registration approval" do
     expect(meeting.remaining_slots).to eq(2)
   end
 
+  it "does not render a registration QR code after approval" do
+    sign_in participant
+    create(:registration, meeting:, user: participant, approval_status: :confirmed)
+
+    get meeting_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("RegistrationQRCodeDialog")
+  end
+
   context "with approval disabled" do
     let(:approval_required) { false }
 

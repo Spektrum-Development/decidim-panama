@@ -19,6 +19,31 @@ en:
         withdraw_confirmation: Do you want to withdraw your interest in this meeting?
         interest_withdrawn: Your interest in this meeting has been withdrawn.
       admin:
+        meeting_registrations:
+          approval_status: Approval status
+          attendance_status: Attendance status
+          check_in_requires_confirmation: Only confirmed registrations can be marked as attended.
+          title: Review registrations
+          registration_settings: Registration settings
+          attendance: Check attendance
+          export: Export registrations and responses (CSV)
+          status: Status
+          all_statuses: All statuses
+          filter: Filter
+          select: Select
+          select_registration: Select %{name}
+          confirm_registration: Confirm registration
+          confirm_selected: Confirm selected
+          decline_selected: Decline selected
+          empty: No registrations match this status.
+          saved: Registration decisions saved.
+          no_changes: The selected registrations already have that status.
+          invalid: Select pending registrations from this meeting before applying a decision.
+          capacity_exceeded: There are not enough available places to confirm the selected registrations.
+          statuses:
+            interest: Interest
+            confirmed: Confirmed
+            declined: Declined
         tabs:
           documents: "Documents (%{count})"
           proposals: "Proposals (%{count})"

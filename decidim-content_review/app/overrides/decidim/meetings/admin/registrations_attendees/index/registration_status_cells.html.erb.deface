@@ -1,0 +1,5 @@
+<!-- insert_before "td.table-list__actions" -->
+
+<% if meeting.registration_approval_required? %>
+  <td data-label="<%= t("decidim.content_review.admin.meeting_registrations.approval_status") %>"><%= t("decidim.content_review.admin.meeting_registrations.statuses.#{registration.approval_status}") %></td>
+<% end %>
