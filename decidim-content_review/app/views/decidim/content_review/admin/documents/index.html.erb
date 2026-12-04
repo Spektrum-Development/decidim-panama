@@ -4,7 +4,7 @@
 
 <%= form_with url: documents_path, method: :get, class: "flex flex-wrap items-center gap-2 my-4 form-defaults", data: { controller: "submit-on-change" } do |form| %>
   <div>
-    <%= form.search_field t("decidim.content_review.admin.documents.search"), value: @query, label_options: { class: "flex gap-2 items-center" } %>
+    <%= form.search_field :q, value: @query, label: t("decidim.content_review.admin.documents.search"), label_options: { class: "flex gap-2 items-center" } %>
   </div>
   <div>
     <%= label_tag :status_filter, t("decidim.content_review.admin.documents.status_filter") %>
