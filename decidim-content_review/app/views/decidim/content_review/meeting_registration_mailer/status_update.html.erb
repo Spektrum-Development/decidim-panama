@@ -1,0 +1,7 @@
+<p><%= @message %></p>
+
+<% if @registration_code.present? %>
+  <p><%= t("decidim.content_review.meeting_registration.registration_code", code: @registration_code) %></p>
+<% end %>
+
+<p><%= link_to t("decidim.content_review.meeting_registration.view_meeting"), @meeting_url %></p>

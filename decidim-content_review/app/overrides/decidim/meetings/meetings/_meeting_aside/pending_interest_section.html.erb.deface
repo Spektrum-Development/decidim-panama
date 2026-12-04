@@ -1,4 +1,4 @@
 <!-- replace "erb[silent]:contains('if (meeting.closed?')" -->
 
-<% pending_interest = meeting.registration_approval_required? && registration&.approval_interest? %>
-<% if pending_interest || (meeting.closed? && meeting.closing_visible?) || (registration.present? && registration.meeting.component.settings.registration_code_enabled) || meeting.services.any? %>
+<% approval_registration = registration if meeting.registration_approval_required? %>
+<% if approval_registration || (meeting.closed? && meeting.closing_visible?) || (registration.present? && registration.meeting.component.settings.registration_code_enabled) || meeting.services.any? %>

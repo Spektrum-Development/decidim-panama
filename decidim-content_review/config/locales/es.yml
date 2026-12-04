@@ -10,8 +10,31 @@ es:
           global:
             hold_participant_proposals_until_state_assigned: Retener las propuestas de participantes para su revisión hasta que se asigne un estado
             hold_participant_proposals_until_state_assigned_help: La propuesta será pública cuando se publique su respuesta con un estado asignado.
+    events:
+      content_review:
+        meeting_registration:
+          interest:
+            notification_title: Hemos registrado tu interés en %{meeting_title}. Tu plaza aún no está confirmada. Te avisaremos cuando se revise tu solicitud.
+          confirmed:
+            notification_title: Tu plaza en %{meeting_title} está confirmada.
+          declined:
+            notification_title: Gracias por tu interés en %{meeting_title}. Lamentablemente, en esta ocasión no podemos ofrecerte una plaza.
     content_review:
       meeting_registration:
+        registration_confirmed: Tu plaza en esta reunión está confirmada.
+        registration_declined: Gracias por tu interés en esta reunión. Lamentablemente, en esta ocasión no podemos ofrecerte una plaza.
+        registration_code: "Código de inscripción: %{code}"
+        view_meeting: Ver reunión
+        email:
+          interest:
+            subject: Hemos registrado tu interés en %{meeting_title}
+            body: Hemos registrado tu interés. Tu plaza aún no está confirmada. Te avisaremos cuando se revise tu solicitud.
+          confirmed:
+            subject: Inscripción confirmada para %{meeting_title}
+            body: Tu plaza en esta reunión está confirmada. Puedes agregar la reunión a tu calendario con el archivo adjunto.
+          declined:
+            subject: Actualización de tu inscripción para %{meeting_title}
+            body: Gracias por tu interés en esta reunión. Lamentablemente, en esta ocasión no podemos ofrecerte una plaza.
         register_interest: Registra tu interés
         approval_explanation: Enviar este formulario no garantiza una plaza. Tu plaza solo se confirmará cuando se apruebe tu solicitud.
         interest_pending: Hemos registrado tu interés. Tu plaza aún no está confirmada. Te avisaremos cuando se revise tu solicitud.

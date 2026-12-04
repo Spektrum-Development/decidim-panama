@@ -1,0 +1,9 @@
+<% scope = "decidim.content_review.meeting_registration" %>
+<% if registration.approval_interest? %>
+  <%= cell("decidim/announcement", t("interest_pending", scope:), callout_class: "warning") %>
+<% elsif registration.approval_confirmed? %>
+  <%= cell("decidim/announcement", t("registration_confirmed", scope:), callout_class: "success") %>
+  <p class="font-semibold"><%= t("registration_code", scope:, code: registration.code) %></p>
+<% elsif registration.approval_declined? %>
+  <%= cell("decidim/announcement", t("registration_declined", scope:), callout_class: "warning") %>
+<% end %>

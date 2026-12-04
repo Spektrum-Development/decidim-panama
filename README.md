@@ -26,17 +26,17 @@ occupy slots or qualify for check-in or public attendee displays.
 
 Participants can register or withdraw their interest from the meeting page.
 The registration form keeps the meeting's questions and terms, and the meeting
-page shows a pending message after submission. Staff can customize the English
-and Spanish text in Term Customizer under `decidim.content_review.meeting_registration`.
+page shows the current approval status. Each status sends its own email and
+in-app notification. Confirmation includes a plain-text registration code and
+an email calendar attachment.
+
+Staff can customize the English and Spanish page and email copy in Term
+Customizer under `decidim.content_review.meeting_registration`. Notification
+copy is under `decidim.events.content_review.meeting_registration`.
 
 Staff can open **Review registrations** from a meeting's registration settings
 to filter by status, see totals, and confirm or decline requests. The CSV export
 includes registration form responses. Attendance is managed separately.
-
-Keep the setting off on live components until participant confirmation and
-decline screens and notifications in
-[issue #24](https://github.com/Spektrum-Development/decidim-panama/issues/24)
-are implemented.
 
 Add engine migrations under `decidim-content_review/db/migrate`. To install
 a new engine migration into the application and apply it, run:

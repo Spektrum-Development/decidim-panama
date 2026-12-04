@@ -4,6 +4,7 @@ module Decidim
   module ContentReview
     module WithdrawMeetingInterestButton
       def show
+        return if approval_registration&.approval_declined?
         return super unless pending_interest?
 
         render if model.registrations_enabled?
@@ -30,9 +31,15 @@ module Decidim
       end
 
       def pending_interest?
-        return false unless model.registration_approval_required? && current_user
+        approval_registration&.approval_interest?
+      end
 
-        model.registrations.approval_interest.exists?(user: current_user)
+      def approval_registration
+        return unless model.registration_approval_required? && current_user
+
+        return @approval_registration if defined?(@approval_registration)
+
+        @approval_registration = model.registrations.find_by(user: current_user)
       end
     end
   end

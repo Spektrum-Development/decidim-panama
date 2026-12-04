@@ -32,7 +32,10 @@ module Decidim
         return :no_changes if pending.empty?
         return :capacity_exceeded if decision == "confirmed" && !enough_places?(pending.size)
 
-        pending.each { |registration| registration.update!(approval_status: decision) }
+        pending.each do |registration|
+          registration.update!(approval_status: decision)
+          MeetingRegistrationNotifications.deliver_after_commit(registration)
+        end
         :ok
       end
 

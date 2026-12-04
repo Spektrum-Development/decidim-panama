@@ -12,7 +12,9 @@ module Decidim
       end
 
       def send_email_confirmation
-        super unless meeting.registration_approval_required?
+        return super unless meeting.registration_approval_required?
+
+        MeetingRegistrationNotifications.deliver_after_commit(registration)
       end
 
       def send_notification_confirmation

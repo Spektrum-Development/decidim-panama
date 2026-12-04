@@ -1,0 +1,8 @@
+<%= @message %>
+
+<% if @registration_code.present? %>
+<%= t("decidim.content_review.meeting_registration.registration_code", code: @registration_code) %>
+
+<% end %>
+<%= t("decidim.content_review.meeting_registration.view_meeting") %>
+<%= @meeting_url %>
