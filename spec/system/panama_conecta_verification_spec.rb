@@ -40,6 +40,7 @@ describe "Panama Conecta verification" do
 
   before do
     switch_to_host(organization.host)
+    allow(Dbc::PanamaConectaVerification).to receive(:login_enabled?).and_return(false)
   end
 
   def start_panama_conecta_sign_in
@@ -65,6 +66,7 @@ describe "Panama Conecta verification" do
   end
 
   it "creates an account and grants the Panama Conecta authorization" do
+    allow(Dbc::PanamaConectaVerification).to receive(:login_enabled?).and_return(true)
     start_panama_conecta_sign_in
 
     check :registration_user_tos_agreement
@@ -83,6 +85,15 @@ describe "Panama Conecta verification" do
     expect(authorization.unique_id).to eq(PanamaConectaHandler.new(user:).unique_id)
     expect(authorization.granted_at).to be_present
     expect_timestamps_rounded_to_hour(authorization)
+  end
+
+  it "hides the sign-in option and rejects callbacks without a verification session", driver: :rack_test do
+    visit decidim.new_user_session_path
+    expect(page).to have_no_link(href: /panama_conecta/)
+
+    visit "/users/auth/panama_conecta/callback"
+
+    expect(page.status_code).to eq(404)
   end
 
   context "when user exists" do
