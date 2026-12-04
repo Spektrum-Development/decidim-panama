@@ -1,0 +1,5 @@
+<!-- insert_before "erb[loud]:contains('cancel_registration_meeting_button')" -->
+
+<% if pending_interest %>
+  <%= cell("decidim/announcement", t("decidim.content_review.meeting_registration.interest_pending"), callout_class: "warning") %>
+<% end %>

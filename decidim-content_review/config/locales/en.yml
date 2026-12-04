@@ -11,6 +11,13 @@ en:
             hold_participant_proposals_until_state_assigned: Hold participant proposals for review until a state is assigned
             hold_participant_proposals_until_state_assigned_help: The proposal becomes public when its answer with an assigned state is published.
     content_review:
+      meeting_registration:
+        register_interest: Register your interest
+        approval_explanation: Submitting this form does not guarantee a place. A place is confirmed only after your request is approved.
+        interest_pending: Your interest has been registered. Your place is not confirmed yet. We will notify you once your request has been reviewed.
+        withdraw_interest: Withdraw interest
+        withdraw_confirmation: Do you want to withdraw your interest in this meeting?
+        interest_withdrawn: Your interest in this meeting has been withdrawn.
       admin:
         tabs:
           documents: "Documents (%{count})"

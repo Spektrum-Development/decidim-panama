@@ -38,16 +38,41 @@ RSpec.describe "Meeting registration approval" do
   end
 
   it "stores registration questionnaire responses while saving interest" do
+    sign_in participant
+    meeting.update!(registration_form_enabled: true)
     questionnaire = meeting.questionnaire
-    create(:questionnaire_question, questionnaire:, question_type: :short_response)
-    form = Decidim::Forms::QuestionnaireForm.from_model(questionnaire).with_context(session_token: "registration-token", current_user: participant)
-    form.tos_agreement = true
-    form.responses.first.body = "My registration response"
+    question = create(:questionnaire_question, questionnaire:, question_type: :short_response, body: { en: "Why are you interested?" })
 
-    expect { Decidim::Meetings::JoinMeeting.call(meeting, form) }.to broadcast(:ok)
+    get "#{meeting_path}/registration/join"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Submitting this form does not guarantee a place", "questionnaire_tos_agreement", question.body.fetch("en"))
+    expect(response.body).not_to include("questionnaire_public_participation")
 
+    post "#{meeting_path}/registration/respond", params: {
+      questionnaire: { tos_agreement: "1", responses: { "0" => { question_id: question.id, body: "My registration response" } } }
+    }
+
+    expect(response).to have_http_status(:redirect)
     expect(questionnaire.responses.find_by!(user: participant).body).to eq("My registration response")
     expect(meeting.registrations.find_by!(user: participant)).to be_approval_interest
+    follow_redirect!
+    expect(response.body).to include("Your interest has been registered.")
+    expect(flash[:notice]).to be_nil
+  end
+
+  it "uses the organization's Spanish Term Customizer text for the pending message" do
+    sign_in participant
+    create(:registration, meeting:, user: participant)
+
+    path = meeting_path.sub(%r{\A/en/}, "/es/")
+    get path
+    expect(response.body).to include("Hemos registrado tu interés.")
+
+    translation_set = create(:translation_set, organization:)
+    create(:translation, translation_set:, locale: :es, key: "decidim.content_review.meeting_registration.interest_pending", value: "Tu solicitud está pendiente de revisión.")
+
+    get path
+    expect(response.body).to include("Tu solicitud está pendiente de revisión.")
   end
 
   it "counts only confirmed registrations and checks attendance separately" do
@@ -93,6 +118,10 @@ RSpec.describe "Meeting registration approval" do
 
     it "continues confirming registrations and counting them toward capacity" do
       sign_in participant
+
+      get meeting_path
+      expect(response.body).to include("public_participation")
+      expect(response.body).not_to include("Register your interest")
 
       expect do
         post "#{meeting_path}/registration", params: { public_participation: "1" }

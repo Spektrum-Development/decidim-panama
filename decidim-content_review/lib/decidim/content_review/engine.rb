@@ -8,6 +8,9 @@ module Decidim
       config.to_prepare do
         Decidim::Meetings::Meeting.prepend(MeetingApproval)
         Decidim::Meetings::Registration.prepend(MeetingRegistrationApproval)
+        Decidim::Meetings::JoinMeetingButtonCell.prepend(JoinMeetingInterestButton)
+        Decidim::Meetings::CancelRegistrationMeetingButtonCell.prepend(WithdrawMeetingInterestButton)
+        Decidim::Meetings::RegistrationsController.prepend(ParticipantMeetingRegistrations)
         Decidim::Meetings::JoinMeeting.prepend(JoinMeetingForApproval)
         Decidim::Meetings::LeaveMeeting.prepend(LeaveMeetingWithApproval)
         Decidim::Meetings::PromoteFromWaitlistJob.prepend(SkipApprovalWaitlistPromotion)

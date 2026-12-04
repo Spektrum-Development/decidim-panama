@@ -11,6 +11,13 @@ es:
             hold_participant_proposals_until_state_assigned: Retener las propuestas de participantes para su revisión hasta que se asigne un estado
             hold_participant_proposals_until_state_assigned_help: La propuesta será pública cuando se publique su respuesta con un estado asignado.
     content_review:
+      meeting_registration:
+        register_interest: Registra tu interés
+        approval_explanation: Enviar este formulario no garantiza una plaza. Tu plaza solo se confirmará cuando se apruebe tu solicitud.
+        interest_pending: Hemos registrado tu interés. Tu plaza aún no está confirmada. Te avisaremos cuando se revise tu solicitud.
+        withdraw_interest: Retirar mi interés
+        withdraw_confirmation: ¿Quieres retirar tu interés en esta reunión?
+        interest_withdrawn: Has retirado tu interés en esta reunión.
       admin:
         tabs:
           documents: "Documentos (%{count})"

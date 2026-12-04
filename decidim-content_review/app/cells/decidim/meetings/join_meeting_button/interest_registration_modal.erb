@@ -1,0 +1,21 @@
+<%= decidim_modal id: "meeting-registration-confirm-#{model.id}", class: "meeting__registration-modal" do %>
+  <%= decidim_form_for(registration_form, url: registration_path, method: :post) do |form| %>
+    <div data-dialog-container>
+      <%= icon "login-circle-line" %>
+      <h2 id="dialog-title-meeting-registration-confirm-<%= model.id %>" data-dialog-title><%= i18n_join_text %></h2>
+      <div class="form__wrapper">
+        <p><%= t("decidim.content_review.meeting_registration.approval_explanation") %></p>
+        <div class="meeting__registration-modal__terms"><%= registration_terms_text %></div>
+      </div>
+    </div>
+    <div data-dialog-actions>
+      <button type="button" class="button button__sm md:button__lg button__transparent-secondary" data-dialog-close="meeting-registration-confirm-<%= model.id %>">
+        <span><%= i18n_cancel_text %></span>
+      </button>
+      <button type="submit" class="button button__sm md:button__lg button__secondary">
+        <span><%= i18n_join_text %></span>
+        <%= icon "arrow-right-line" %>
+      </button>
+    </div>
+  <% end %>
+<% end %>

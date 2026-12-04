@@ -24,8 +24,13 @@ migration preserves Decidim's registration status and form responses and sends
 no notifications. Only confirmed registrations in an approval-enabled component
 occupy slots or qualify for check-in or public attendee displays.
 
-Keep the setting off on live components until the participant screens, admin
-approval actions, and notifications in
+Participants can register or withdraw their interest from the meeting page.
+The registration form keeps the meeting's questions and terms, and the meeting
+page shows a pending message after submission. Staff can customize the English
+and Spanish text in Term Customizer under `decidim.content_review.meeting_registration`.
+
+Keep the setting off on live components until admin approval actions,
+participant confirmation and decline screens, and notifications in
 [issue #24](https://github.com/Spektrum-Development/decidim-panama/issues/24)
 are implemented.
 

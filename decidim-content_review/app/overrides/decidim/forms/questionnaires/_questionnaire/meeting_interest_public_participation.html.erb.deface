@@ -1,0 +1,3 @@
+<!-- replace "erb[silent]:contains('if show_public_participation?')" -->
+
+<% if show_public_participation? && !(questionnaire_for.is_a?(Decidim::Meetings::Meeting) && questionnaire_for.registration_approval_required?) %>
