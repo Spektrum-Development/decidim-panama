@@ -1,6 +1,10 @@
 es:
   decidim:
     components:
+      meetings:
+        settings:
+          global:
+            require_registration_approval: Requerir la aprobación de las inscripciones a los encuentros
       proposals:
         settings:
           global:

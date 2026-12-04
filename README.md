@@ -7,7 +7,7 @@ This is the open-source repository for decidim_panama, based on [Decidim](https:
 ## Content review engine
 
 The local gem in [decidim-content_review](decidim-content_review) loads with
-the application and uses the project's locked Decidim Proposals version.
+the application and uses the project's locked Decidim Proposals and Meetings versions.
 The admin engine is mounted under `/:locale/admin/content_review`.
 
 The Proposals component setting **Hold participant proposals for review until
@@ -16,6 +16,12 @@ a proposal answer with a state. Participants can start another proposal while a
 submission is under review. When **Publish answers immediately** is enabled,
 saving the answer also publishes the proposal. Enable proposal answering in the
 component and its active step when using the hold.
+
+The Meetings component has a **Require approval for meeting registrations**
+setting, off by default. This is the opt-in for the approval workflow in
+[issue #24](https://github.com/Spektrum-Development/decidim-panama/issues/24).
+The setting is available now. Registration behavior changes once the workflow
+is implemented.
 
 Add engine migrations under `decidim-content_review/db/migrate`. To install
 a new engine migration into the application and apply it, run:

@@ -10,5 +10,6 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = ">= 3.4"
   spec.files = Dir["{app,config,db,lib}/**/*", "db/migrate/.keep"]
 
+  spec.add_dependency "decidim-meetings", "~> 0.32.0"
   spec.add_dependency "decidim-proposals", "~> 0.32.0"
 end

@@ -24,6 +24,12 @@ module Decidim
         end
       end
 
+      initializer "decidim_content_review.meeting_settings" do
+        Decidim.component_registry.find(:meetings).settings(:global) do |settings|
+          settings.attribute :require_registration_approval, type: :boolean, default: false
+        end
+      end
+
       initializer "decidim_content_review.proposal_routes" do
         Decidim::Proposals::Engine.routes do
           get "proposals/:id/review", to: "proposals#review", as: :review_proposal
