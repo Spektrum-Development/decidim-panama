@@ -17,6 +17,22 @@ checksums = [
     }
   },
   {
+    package: "decidim-meetings",
+    files: {
+      "/app/commands/decidim/meetings/admin/mark_as_attendee.rb" => "4989a2060e78e3f63a81c795fed946a2",
+      "/app/commands/decidim/meetings/join_meeting.rb" => "a16c129d870df19bf4b3fadffb88d738",
+      "/app/commands/decidim/meetings/leave_meeting.rb" => "404a0a5bf9ac0b184129abbfe263d898",
+      "/app/forms/decidim/meetings/admin/close_meeting_form.rb" => "de3f7cce87a91154e05122c2b44db045",
+      "/app/forms/decidim/meetings/admin/meeting_registrations_form.rb" => "327c1305f3e0151a04cc50eb9deb7aab",
+      "/app/forms/decidim/meetings/admin/validate_registration_code_form.rb" => "f5ed6a56f43c9f9ef04e3eface3731a7",
+      "/app/forms/decidim/meetings/close_meeting_form.rb" => "9ccf72f8fa7d10e107e4561c033a7a63",
+      "/app/jobs/decidim/meetings/promote_from_waitlist_job.rb" => "e282f72cf4fd40805ce6778cf8325e5f",
+      "/app/models/decidim/meetings/meeting.rb" => "0f787e5cbec87a936b877ec10d23f725",
+      "/app/models/decidim/meetings/registration.rb" => "6c0b6535377adfe78dc20d735da9a976",
+      "/app/serializers/decidim/meetings/download_your_data_registration_serializer.rb" => "c75c31912d911dc1a93f6ffd2a394fde"
+    }
+  },
+  {
     package: "decidim-proposals",
     files: {
       "/app/commands/decidim/proposals/admin/answer_proposal.rb" => "04a1391daacc5f82eaffd675fde73b8f",

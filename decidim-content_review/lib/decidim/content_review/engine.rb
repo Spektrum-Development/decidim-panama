@@ -6,6 +6,17 @@ module Decidim
       isolate_namespace Decidim::ContentReview
 
       config.to_prepare do
+        Decidim::Meetings::Meeting.prepend(MeetingApproval)
+        Decidim::Meetings::Registration.prepend(MeetingRegistrationApproval)
+        Decidim::Meetings::JoinMeeting.prepend(JoinMeetingForApproval)
+        Decidim::Meetings::LeaveMeeting.prepend(LeaveMeetingWithApproval)
+        Decidim::Meetings::PromoteFromWaitlistJob.prepend(SkipApprovalWaitlistPromotion)
+        Decidim::Meetings::CloseMeetingForm.prepend(ApprovedMeetingAttendeeCount)
+        Decidim::Meetings::Admin::CloseMeetingForm.prepend(ApprovedMeetingAttendeeCount)
+        Decidim::Meetings::Admin::MeetingRegistrationsForm.prepend(ApprovedMeetingCapacity)
+        Decidim::Meetings::Admin::ValidateRegistrationCodeForm.prepend(ValidateApprovedRegistrationCode)
+        Decidim::Meetings::Admin::MarkAsAttendee.prepend(MarkApprovedAttendee)
+        Decidim::Meetings::DownloadYourDataRegistrationSerializer.prepend(RegistrationApprovalExport)
         Decidim::DocumentsPanelCell.prepend(DocumentPanelPartials)
         Decidim::ImagesPanelCell.prepend(ImagePanelPartials)
         Decidim::AdminLog::AttachmentPresenter.prepend(DocumentLogPresenter)

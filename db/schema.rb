@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "ltree"
   enable_extension "pg_catalog.plpgsql"
@@ -1220,10 +1220,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_120000) do
     t.datetime "validated_at", precision: nil
     t.boolean "public_participation", default: false
     t.string "status", default: "registered"
+    t.string "approval_status", default: "interest", null: false
     t.index ["decidim_meeting_id"], name: "index_decidim_meetings_registrations_on_decidim_meeting_id"
     t.index ["decidim_user_id", "decidim_meeting_id"], name: "decidim_meetings_registrations_user_meeting_unique", unique: true
     t.index ["decidim_user_id"], name: "index_decidim_meetings_registrations_on_decidim_user_id"
     t.index ["status"], name: "index_decidim_meetings_registrations_on_status"
+    t.check_constraint "approval_status::text = ANY (ARRAY['interest'::character varying, 'confirmed'::character varying, 'declined'::character varying]::text[])", name: "decidim_meetings_registrations_approval_status_check"
   end
 
   create_table "decidim_meetings_response_choices", force: :cascade do |t|

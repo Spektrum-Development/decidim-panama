@@ -1,0 +1,31 @@
+# frozen_string_literal: true
+
+module Decidim
+  module ContentReview
+    module JoinMeetingForApproval
+      private
+
+      def create_registration
+        return super unless meeting.registration_approval_required?
+
+        @registration = meeting.registrations.create!(user: current_user, approval_status: :interest, public_participation: false)
+      end
+
+      def send_email_confirmation
+        super unless meeting.registration_approval_required?
+      end
+
+      def send_notification_confirmation
+        super unless meeting.registration_approval_required?
+      end
+
+      def notify_admin_over_percentage
+        super unless meeting.registration_approval_required?
+      end
+
+      def increment_score
+        super unless meeting.registration_approval_required?
+      end
+    end
+  end
+end

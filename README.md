@@ -18,10 +18,16 @@ saving the answer also publishes the proposal. Enable proposal answering in the
 component and its active step when using the hold.
 
 The Meetings component has a **Require approval for meeting registrations**
-setting, off by default. This is the opt-in for the approval workflow in
-[issue #24](https://github.com/Spektrum-Development/decidim-panama/issues/24).
-The setting is available now. Registration behavior changes once the workflow
-is implemented.
+setting, off by default. Apply the migration before using it. Existing
+registrations and new requests start with approval status `interest`. The
+migration preserves Decidim's registration status and form responses and sends
+no notifications. Only confirmed registrations in an approval-enabled component
+occupy slots or qualify for check-in or public attendee displays.
+
+Keep the setting off on live components until the participant screens, admin
+approval actions, and notifications in
+[issue #24](https://github.com/Spektrum-Development/decidim-panama/issues/24)
+are implemented.
 
 Add engine migrations under `decidim-content_review/db/migrate`. To install
 a new engine migration into the application and apply it, run:
