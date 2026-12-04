@@ -156,7 +156,8 @@ You are good to go!
 The Panamá Conecta integration is configured when `CONECTA_CLIENT_ID`
 and `CONECTA_CLIENT_TOKEN` are set. Set `CONECTA_LOGIN_ENABLED=true` to offer
 Panamá Conecta as a sign-in option. Leave it unset or blank to hide that option
-while keeping cédula verification available to signed-in participants. Any
+and require an active verification session for the Panamá Conecta callback.
+Signed-in participants can still verify their cédula. Any
 nonblank value, including `false` or `0`, enables the sign-in option.
 
 If `CONECTA_CLIENT_DOMAIN` is unset, the

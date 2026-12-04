@@ -1,8 +1,10 @@
 <p><%= t("decidim.authorization_handlers.panama_conecta_handler.panama_conecta_members_only") %></p>
 <p class="my-8"><%= image_pack_tag("media/images/panama_conecta.png", alt: "Panamá Conecta") %></p>
-<div class="callout warning">
-  <p><%= t("decidim.authorization_handlers.panama_conecta_handler.login_with_panama_conecta") %></p>
-</div>
+<% if Dbc::PanamaConectaVerification.login_enabled? %>
+  <div class="callout warning">
+    <p><%= t("decidim.authorization_handlers.panama_conecta_handler.login_with_panama_conecta") %></p>
+  </div>
+<% end %>
 <div class="form__wrapper mt-0">
   <%= form.all_fields %>
 </div>

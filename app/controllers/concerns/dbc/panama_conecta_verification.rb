@@ -7,6 +7,10 @@ module Dbc
     SESSION_LIFETIME = 15.minutes
     HANDLER_NAME = "panama_conecta_handler"
 
+    def self.login_enabled?
+      ENV["CONECTA_LOGIN_ENABLED"].present?
+    end
+
     module StartAuthorization
       def create
         return super unless handler_name == Dbc::PanamaConectaVerification::HANDLER_NAME
@@ -37,6 +41,8 @@ module Dbc
         unless intent
           auth_hash = request.env["omniauth.auth"]
           if auth_hash&.provider == "panama_conecta"
+            return head :not_found unless Dbc::PanamaConectaVerification.login_enabled?
+
             context = registration_verification_context(auth_hash)
             if context
               session[Dbc::PanamaConectaVerification::REGISTRATION_SESSION_KEY] = context

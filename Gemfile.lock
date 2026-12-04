@@ -31,7 +31,7 @@ GIT
 
 GIT
   remote: https://github.com/openpoke/decidim.git
-  revision: 1cb47e76835c427085089789a1976565efe795d3
+  revision: 926315d0104116d2ef6a23336d57f26d6de356d9
   branch: backport/0.32/two-factor
   specs:
     decidim (0.32.3)
@@ -338,7 +338,7 @@ GEM
     aws-sdk-kms (1.145.0)
       aws-sdk-core (~> 3, >= 3.270.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-s3 (1.246.0)
+    aws-sdk-s3 (1.246.1)
       aws-sdk-core (~> 3, >= 3.269.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)
@@ -412,7 +412,7 @@ GEM
     cronex (0.15.0)
       tzinfo
       unicode (>= 0.4.4.5)
-    css_parser (3.4.0)
+    css_parser (3.5.0)
       addressable
       base64
       ssrf_filter (~> 1.5)
@@ -519,7 +519,7 @@ GEM
       base64 (>= 0.1.0)
       csv (>= 3.0.0)
     geom2d (0.4.1)
-    globalid (1.4.0)
+    globalid (1.5.0)
       activesupport (>= 6.1)
     google-protobuf (4.36.2-x86_64-linux-gnu)
       bigdecimal
@@ -628,7 +628,7 @@ GEM
     mime-types (3.7.1)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
-    mime-types-data (3.2026.1129)
+    mime-types-data (3.2026.1202)
     mini_magick (5.4.0)
       logger
     mini_mime (1.1.5)
@@ -726,7 +726,7 @@ GEM
     polyglot (0.3.5)
     pp (0.6.4)
       prettyprint
-    premailer (1.33.0)
+    premailer (1.34.0)
       addressable
       css_parser (>= 3.1.0)
     premailer-rails (1.12.0)
@@ -784,7 +784,7 @@ GEM
     rails-html-sanitizer (1.7.2)
       loofah (~> 2.25, >= 2.25.3)
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
-    rails-i18n (8.1.0)
+    rails-i18n (8.1.1)
       i18n (>= 0.7, < 2)
       railties (>= 8.0.0, < 9)
     rails_semantic_logger (5.4.0)

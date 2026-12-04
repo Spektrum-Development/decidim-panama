@@ -23,8 +23,9 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
              app_type: ENV.fetch("CONECTA_APP_TYPE", "web")
   end
 
+  # Decidim dispatches verification callbacks only for enabled providers.
   Decidim.omniauth_providers[:panama_conecta] = {
-    enabled: ENV["CONECTA_LOGIN_ENABLED"].present?,
+    enabled: true,
     icon_path: "media/images/panama_conecta-blanco.png"
   }
 
