@@ -19,7 +19,7 @@
       <thead>
         <tr>
           <th scope="col"><%= t("activemodel.attributes.attachment.attachments") %></th>
-          <th scope="col"><%= t("decidim.content_review.admin.documents.context") %></th>
+          <th scope="col" class="!text-left"><%= t("decidim.content_review.admin.documents.context") %></th>
           <th scope="col"><%= t("decidim.admin.actions.actions") %></th>
         </tr>
       </thead>
@@ -33,7 +33,7 @@
               <%= link_to attachment_title(document), document.url %>
               <div><%= document.file.filename %></div>
             </td>
-            <td>
+            <td class="!text-left">
               <% if owner.is_a?(Decidim::Proposals::Proposal) %>
                 <%= link_to owner_label, Decidim::EngineRouter.admin_proxy(owner.component).proposal_path(owner) %>
               <% else %>
