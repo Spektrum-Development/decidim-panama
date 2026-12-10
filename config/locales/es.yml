@@ -6,7 +6,7 @@ es:
         help: Ayuda
         identity: Cómo protegemos su identidad
         identity_page: proteccion-identidad.html
-        operated_by: Plataforma operada por Spektrum para la consulta %{organization}
+        operated_by: "%{organization}, a cargo de Spektrum"
     panama_conecta_verification:
       failed: No pudimos completar la verificación con Panamá Conecta. Inténtelo de
         nuevo.

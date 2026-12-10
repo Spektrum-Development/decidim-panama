@@ -1,0 +1,15 @@
+<%# The header band with the logo at the left; shared by the mailer layout and the newsletter templates. %>
+<table class="row collapse">
+  <tr>
+    <th class="small-12 large-12 first last columns decidim-bar" align="left">
+      <table>
+        <tr>
+          <th align="left" style="text-align: left; padding-left: 16px;">
+            <%= render partial: "layouts/decidim/mailer_logo", formats: [:html], locals: { organization:, custom_url_for_mail_root: } %>
+          </th>
+        </tr>
+      </table>
+    </th>
+    <th class="expander"></th>
+  </tr>
+</table>

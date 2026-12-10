@@ -1,0 +1,3 @@
+<!-- replace_contents 'td.decidim-bar' -->
+
+<%= render partial: "layouts/dbc/mailer/email_logo_bar", locals: { organization: @organization, custom_url_for_mail_root: nil } %>

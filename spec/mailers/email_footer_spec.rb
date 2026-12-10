@@ -27,10 +27,10 @@ describe "Decidim email footer" do
     text = document.text
 
     expect(text).to include("field1, field2 and field3")
-    expect(text).to include("Platform run by Spektrum for the Test Organization consultation")
+    expect(text).to include("Test Organization, run by Spektrum")
     expect(document.at_css("a[href='https://#{organization.host}/identity-protection.html']")).to be_present
     expect(document.css("a").map(&:text)).to include("How we protect your identity", "Help")
-    expect(text.index("field1")).to be < text.index("Platform run by Spektrum")
+    expect(text.index("field1")).to be < text.index("run by Spektrum")
   end
 
   it "renders the footer in a newsletter email after the newsletter content" do
@@ -40,9 +40,17 @@ describe "Decidim email footer" do
     text = document.text
 
     expect(text).to include("Newsletter body content")
-    expect(text).to include("Platform run by Spektrum for the Test Organization consultation")
+    expect(text).to include("Test Organization, run by Spektrum")
     expect(document.at_css("a[href='https://#{organization.host}/identity-protection.html']")).to be_present
     expect(document.css("a").map(&:text)).to include("How we protect your identity", "Help")
-    expect(text.index("Newsletter body content")).to be < text.index("Platform run by Spektrum")
+    expect(text.index("Newsletter body content")).to be < text.index("run by Spektrum")
+  end
+
+  context "when the recipient reads in Spanish" do
+    let(:user) { create(:user, :confirmed, organization:, locale: "es") }
+
+    it "renders the operator information in Spanish" do
+      expect(Nokogiri::HTML.fragment(mail.body.decoded).text).to include("Organización de prueba, a cargo de Spektrum")
+    end
   end
 end
