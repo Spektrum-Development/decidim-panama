@@ -40,6 +40,13 @@ checksums = [
     }
   },
   {
+    package: "decidim-proposals",
+    files: {
+      "/lib/decidim/proposals/component.rb" => "94eaf5edbe5eb3221cdb911725af3660",
+      "/lib/decidim/proposals/proposal_serializer.rb" => "eadfc45fe2e1388d579a7ffa2f87c478"
+    }
+  },
+  {
     package: "decidim-surveys",
     files: {
       "/app/controllers/decidim/surveys/surveys_controller.rb" => "b1d457a654119be2ecf7d0f7c88c0a32"
