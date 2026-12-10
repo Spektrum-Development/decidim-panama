@@ -9,6 +9,8 @@ checksums = [
   {
     package: "decidim-core",
     files: {
+      "/app/cells/decidim/newsletter_templates/basic_only_text/show.erb" => "7d9d4f2ab8897143fe66e8ac8db2cedb",
+      "/app/cells/decidim/newsletter_templates/image_text_cta/show.erb" => "08881fe2df7d87db0497376b08821594",
       "/app/controllers/concerns/decidim/devise_authentication_methods.rb" => "b7b697dd30a2272d0526b85c5bcbcfca",
       "/app/controllers/concerns/decidim/has_stored_path.rb" => "7fed2b7044eb9c39cc8c5581d41bc774",
       "/app/controllers/concerns/decidim/locale_switcher.rb" => "1f243a65f0da2fa4d770f30e9ef413d4",

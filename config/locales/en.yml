@@ -6,7 +6,7 @@ en:
         help: Help
         identity: How we protect your identity
         identity_page: identity-protection.html
-        operated_by: Platform run by Spektrum for the %{organization} consultation
+        operated_by: "%{organization}, run by Spektrum"
     panama_conecta_verification:
       failed: We could not complete verification with Panamá Conecta. Please start
         again.
