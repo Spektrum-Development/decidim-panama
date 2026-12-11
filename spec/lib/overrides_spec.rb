@@ -14,6 +14,7 @@ checksums = [
       "/app/controllers/concerns/decidim/devise_authentication_methods.rb" => "b7b697dd30a2272d0526b85c5bcbcfca",
       "/app/controllers/concerns/decidim/has_stored_path.rb" => "7fed2b7044eb9c39cc8c5581d41bc774",
       "/app/controllers/concerns/decidim/locale_switcher.rb" => "1f243a65f0da2fa4d770f30e9ef413d4",
+      "/app/controllers/concerns/decidim/needs_permission.rb" => "7bc75c9e91bf849c81fe435172cff18f",
       "/app/controllers/decidim/application_controller.rb" => "54cd51167419d3275816bad4cbf1b378",
       "/app/controllers/decidim/devise/confirmations_controller.rb" => "b4e42feeae36fe9d6d6947609d4e9596",
       "/app/controllers/decidim/devise/invitations_controller.rb" => "3f7224ebdf7eb3ad2d550344021c795f",
