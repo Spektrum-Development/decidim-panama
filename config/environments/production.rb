@@ -44,6 +44,7 @@ Rails.application.configure do
     :user_name => Decidim::Env.new("SMTP_USERNAME").to_s,
     :password => Decidim::Env.new("SMTP_PASSWORD").to_s,
     :domain => Decidim::Env.new("SMTP_DOMAIN").to_s,
+    :enable_starttls => Decidim::Env.new("SMTP_STARTTLS").present?,
     :enable_starttls_auto => Decidim::Env.new("SMTP_STARTTLS_AUTO", true).present?,
     :openssl_verify_mode => Decidim::Env.new("SMTP_OPENSSL_VERIFY_MODE", "peer").to_s
   }
