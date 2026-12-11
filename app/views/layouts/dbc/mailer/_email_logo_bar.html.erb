@@ -5,7 +5,22 @@
       <table>
         <tr>
           <th align="left" style="text-align: left; padding-left: 16px;">
-            <%= render partial: "layouts/decidim/mailer_logo", formats: [:html], locals: { organization:, custom_url_for_mail_root: } %>
+            <% if organization %>
+              <% site_url = decidim.root_url(host: organization.host) %>
+              <%= link_to custom_url_for_mail_root.presence || site_url do %>
+                <% if organization.logo.attached? %>
+                  <%= image_tag(
+                        URI.join(site_url, organization.attached_uploader(:logo).variant_path(:medium)).to_s,
+                        style: "max-height: 50px; display: inline-block",
+                        alt: organization_name(organization)
+                      ) %>
+                <% else %>
+                  <span><%= organization_name(organization) %></span>
+                <% end %>
+              <% end %>
+            <% else %>
+              <%= Decidim.application_name %>
+            <% end %>
           </th>
         </tr>
       </table>

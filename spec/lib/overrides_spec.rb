@@ -11,6 +11,7 @@ checksums = [
     files: {
       "/app/cells/decidim/newsletter_templates/basic_only_text/show.erb" => "7d9d4f2ab8897143fe66e8ac8db2cedb",
       "/app/cells/decidim/newsletter_templates/image_text_cta/show.erb" => "08881fe2df7d87db0497376b08821594",
+      "/app/cells/decidim/newsletter_templates/image_text_cta_cell.rb" => "c207596249ab98c7c54f59ed16ed812f",
       "/app/controllers/concerns/decidim/devise_authentication_methods.rb" => "b7b697dd30a2272d0526b85c5bcbcfca",
       "/app/controllers/concerns/decidim/has_stored_path.rb" => "7fed2b7044eb9c39cc8c5581d41bc774",
       "/app/controllers/concerns/decidim/locale_switcher.rb" => "1f243a65f0da2fa4d770f30e9ef413d4",
@@ -28,10 +29,13 @@ checksums = [
       "/app/models/decidim/authorization.rb" => "3666e32b6db0eb4dc3606fd668dc58d3",
       "/app/packs/src/decidim/decidim_application.js" => "0cb463eb49f8694a9b231e3d42be2c05",
       "/app/packs/stylesheets/decidim/decidim_application.scss" => "d91adc1dd80c93ae6c0cb804674f15c6",
+      "/app/uploaders/decidim/application_uploader.rb" => "ab48f3fa39e276e6b884798dc38b5f1b",
       "/app/views/decidim/devise/sessions/new.html.erb" => "2ffa8d726a6834238c51a1982431a248",
       "/app/views/decidim/devise/shared/_omniauth_buttons.html.erb" => "688a13e36af349a91e37b04c6caaa3a9",
+      "/app/views/layouts/decidim/_mailer_logo.html.erb" => "98957c2c401b304e5408973e22bf08f3",
       "/app/views/layouts/decidim/mailer.html.erb" => "6a08103c75e5db737a38cd365428a177",
       "/app/views/layouts/decidim/newsletter_base.html.erb" => "28111c73d348ec8d1cdc1180d3ff5d21",
+      "/lib/decidim/asset_router/storage.rb" => "c4664b6a2011847d704d1d03c5323fac",
       "/lib/decidim/core.rb" => "18121db3abb716a585da5e567087b8b9"
     }
   },
