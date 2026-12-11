@@ -16,6 +16,7 @@ RSpec.describe Dbc::LibreTranslate do
       allow(Net::HTTP).to receive(:start).with(
         "libretranslate",
         5000,
+        use_ssl: false,
         open_timeout: 5,
         read_timeout: 120
       ).and_yield(http)
@@ -36,6 +37,7 @@ RSpec.describe Dbc::LibreTranslate do
       expect(Net::HTTP).to have_received(:start).with(
         "libretranslate",
         5000,
+        use_ssl: false,
         open_timeout: 5,
         read_timeout: 120
       )
@@ -44,6 +46,21 @@ RSpec.describe Dbc::LibreTranslate do
         request_body,
         **{ "Content-Type" => "application/json" }
       )
+    end
+
+    context "when the address is https" do
+      before do
+        stub_const("Dbc::LibreTranslate::ENDPOINT", URI("https://services.example.org:5000/translate"))
+        stub_request(:post, "https://services.example.org:5000/translate").to_return(body: JSON.generate(translatedText: "<p>Hola</p>"))
+      end
+
+      it "sends the request over TLS" do
+        expect(Decidim::MachineTranslationSaveJob).to receive(:perform_later).with(resource, "title", :es, "<p>Hola</p>")
+
+        translator.translate
+
+        expect(a_request(:post, "https://services.example.org:5000/translate")).to have_been_made.once
+      end
     end
 
     it "does nothing when the text is blank" do

@@ -33,7 +33,7 @@ module Dbc
     end
 
     def translated_text
-      response = Net::HTTP.start(ENDPOINT.host, ENDPOINT.port, open_timeout: 5, read_timeout: 120) do |http|
+      response = Net::HTTP.start(ENDPOINT.host, ENDPOINT.port, use_ssl: ENDPOINT.scheme == "https", open_timeout: 5, read_timeout: 120) do |http|
         # Rich-text fields arrive as HTML; LibreTranslate keeps the markup when told so
         body = { q: text, source: source_locale.to_s, target: target_locale.to_s, format: "html" }.to_json
         http.post(ENDPOINT.path, body, "Content-Type" => "application/json")
