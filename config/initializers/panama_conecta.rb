@@ -45,3 +45,21 @@ if ENV["CONECTA_CLIENT_ID"].present? &&
     end
   end
 end
+
+Rails.application.config.to_prepare do
+  Decidim::User.singleton_class.prepend(Dbc::ConectaAuthentication)
+  Decidim::Organization.prepend(Dbc::ConectaAccess::Organization)
+  Decidim::Devise::SessionsController.prepend(Dbc::ConectaAccess::Sessions)
+  Decidim::Devise::PasswordsController.prepend(Dbc::ConectaAccess::Passwords)
+  Decidim::Devise::PasskeySessionsController.before_action do
+    head :not_found if Dbc::PanamaConectaVerification.login_only?
+  end
+  Decidim::Devise::InvitationsController.prepend(Dbc::ConectaAccess::Invitations)
+  Decidim::Devise::InvitationsController.prepend_before_action(:check_staff_invitation, only: [:edit, :update, :destroy])
+  Decidim::Devise::ConfirmationsController.before_action(:check_conecta_confirmation, only: :show)
+  Decidim::AccountController.prepend(Dbc::ConectaAccess::Account)
+  Decidim::AccountForm.prepend(Dbc::ConectaAccess::AccountForm)
+  Decidim::DestroyAccount.prepend(Dbc::ConectaAccess::Deletion)
+  Decidim::Devise::OmniauthRegistrationsController.prepend(Dbc::ConectaRegistration)
+  Decidim::Devise::ConfirmationsController.prepend(Dbc::ConectaRegistration::Confirmation)
+end

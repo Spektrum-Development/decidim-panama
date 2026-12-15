@@ -1,12 +1,26 @@
 ---
 es:
   dbc:
+    conecta:
+      login_privacy: No guardamos tu nombre, correo electrónico ni número de cédula de Panamá Conecta. Solo conservamos un código generado a partir de tu cédula para reconocer tu cuenta y evitar duplicados.
+      prompt: Iniciar sesión con Panamá Conecta confirma que eres de nacionalidad panameña y ayuda a proteger el debate de influencias externas. Solo necesitas iniciar sesión para participar. Puedes leer toda la información sin tener cuenta.
+      welcome: ¡Te damos la bienvenida! Has iniciado sesión con Panamá Conecta.
+      privacy: Solo guardamos un identificador codificado para evitar cuentas duplicadas. No guardamos tu nombre, número de cédula, correo ni otros datos de Panamá Conecta. Un nombre inventado te protege incluso si alguien logra entrar en nuestro sistema.
+      nickname: Mi nombre inventado
+      nickname_help: Puedes usar la sugerencia o inventar otro nombre. Evita nombres reales, teléfonos y cualquier dato que te identifique.
+      email_help: Usa cualquier dirección a la que tengas acceso, preferiblemente una que no te identifique. Confírmala para participar y recibir noticias sobre tus aportes.
+      about: No compartas información confidencial ni datos que te identifiquen.
+      staff: Acceso del personal
+      retention: La eliminación es permanente. Guardamos un identificador codificado para impedir que vuelvas a registrarte con la misma cédula.
+      invalid_confirmation: Este enlace de confirmación no es válido para este sitio.
+      in_use: Esta cédula ya verifica otra cuenta.
+      deleted: Esta cédula se usó en una cuenta eliminada y no puede volver a registrarse.
     email:
       footer:
         help: Ayuda
         identity: Cómo protegemos su identidad
         identity_page: proteccion-identidad.html
-        operated_by: Plataforma operada por Spektrum para la consulta %{organization}
+        operated_by: "%{organization}, a cargo de Spektrum"
     panama_conecta_verification:
       failed: No pudimos completar la verificación con Panamá Conecta. Inténtelo de
         nuevo.
@@ -17,13 +31,7 @@ es:
         errors:
           not_found: La verificación con Panamá Conecta no está completa
         explanation: Verifica tu identidad usando Panamá Conecta
-        login_with_panama_conecta: Si inicia sesión con Panamá Conecta, la plataforma
-          también vincula su cuenta con su cuenta de Panamá Conecta. Usa los datos
-          que recibe, como su nombre y correo electrónico, para iniciar sesión o crear
-          su cuenta. Aun así, siempre puede cambiar sus datos en su cuenta después.
-          Si usa correo electrónico y contraseña, seleccione Enviar abajo para autorizar
-          su cuenta. La plataforma verificará su cédula de todos modos, pero no vinculará
-          las dos cuentas.
+        login_with_panama_conecta: Panamá Conecta verifica tu cédula sin vincular tu perfil a esta cuenta. Selecciona Enviar para continuar.
         name: Panamá Conecta
         continue: Continuar a Panamá Conecta
         panama_conecta_members_only: |-
@@ -35,11 +43,5 @@ es:
           Si su cuenta tiene su nombre o correo electrónico, la plataforma también puede ver esos datos.
   devise:
     login:
-      email_login_html: Inicia sesión en Decidim mediante Panamá Conecta sin necesidad
-        de una contraseña de Decidim. Decidim utiliza el nombre y el correo electrónico
-        que recibe de Panamá Conecta para crear tu cuenta o iniciar tu sesión. Puedes
-        modificar estos datos más adelante.  <br><br>También puedes iniciar sesión
-        con tu correo electrónico y contraseña. Panamá Conecta verificará tu cédula,
-        pero esta plataforma no vinculará tu cuenta con tu cuenta de Panamá Conecta.
-        Mantener las cuentas separadas puede ayudar a proteger tu privacidad.
+      email_login_html: También puedes iniciar sesión con correo y contraseña.
       sign_in_panama_conecta: Iniciar sesión con Panamá Conecta

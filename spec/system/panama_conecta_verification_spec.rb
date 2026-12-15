@@ -4,23 +4,9 @@ require "rails_helper"
 
 describe "Panama Conecta verification" do
   let(:organization) { create(:organization, available_authorizations: ["panama_conecta_handler"]) }
-  let(:uid) { "00000000-0000-4000-8000-000000000001" }
   let(:verification_marker) { "a" * 64 }
-  let(:auth_hash) do
-    OmniAuth::AuthHash.new(
-      provider: "panama_conecta",
-      uid:,
-      info: {
-        name: "Panama Test User",
-        email: "panama.test@example.org",
-        nickname: "panama_test_user",
-        first_name: "Panama",
-        last_name: "Test User"
-      },
-      credentials: {},
-      extra: { raw_info: { "user_id" => uid, "verification_marker" => verification_marker } }
-    )
-  end
+  let(:uid) { verification_marker }
+  let(:auth_hash) { OmniAuth::AuthHash.new(provider: "panama_conecta", uid:, info: {}) }
 
   around do |example|
     original_test_mode = OmniAuth.config.test_mode
@@ -69,15 +55,22 @@ describe "Panama Conecta verification" do
     allow(Dbc::PanamaConectaVerification).to receive(:login_enabled?).and_return(true)
     start_panama_conecta_sign_in
 
+    expect(find_by_id("registration_user_nickname").value).to match(/\A[a-z]+_[a-z]+[0-9]+\z/)
+    fill_in :registration_user_nickname, with: "blue_bird"
+    fill_in :registration_user_email, with: "panama.test@example.org"
     check :registration_user_tos_agreement
     check :registration_user_newsletter
     within "#omniauth-register-form" do
-      click_on "Create an account"
+      click_on "Complete profile"
     end
 
-    expect_user_logged
-
+    expect(page).to have_no_css("#omniauth-register-form")
     user = organization.users.find_by!(email: "panama.test@example.org")
+    expect(user).not_to be_confirmed
+    expect(user.name).to eq("blue_bird")
+    visit "/en/users/confirmation?confirmation_token=#{user.confirmation_token}"
+    expect_user_logged
+    user.reload
     identity = user.identities.find_by!(provider: "panama_conecta", uid:)
     authorization = Decidim::Authorization.find_by!(user:, name: "panama_conecta_handler")
 
@@ -160,6 +153,18 @@ describe "Panama Conecta verification" do
       expect(authorization.granted_at).to be_present
       expect(user.identities.find_by(provider: "panama_conecta")).to be_nil
       expect_timestamps_rounded_to_hour(authorization)
+    end
+
+    it "respects an identity reserved before email confirmation", driver: :rack_test do
+      other = create(:user, organization:)
+      create(:identity, user: other, organization:, provider: "panama_conecta", uid:)
+      login_as user, scope: :user
+      visit decidim_verifications.authorizations_path
+      within(".authorizations-list") { click_on "Panamá Conecta" }
+      click_on "Send"
+      click_on "Continue to Panamá Conecta"
+      expect(page).to have_content("We could not complete verification")
+      expect(user.reload.extended_data).not_to have_key("panama_conecta_marker")
     end
 
     it "does not keep the marker when the authorization is already used by another user" do

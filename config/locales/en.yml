@@ -1,12 +1,26 @@
 ---
 en:
   dbc:
+    conecta:
+      login_privacy: We do not store your name, email or cédula number from Panamá Conecta. We keep only a code derived from your cédula to recognize your account and prevent duplicates.
+      prompt: Signing in with Panamá Conecta confirms you are Panamanian and helps protect the discussion from outside influence. Sign in only to participate. You can read everything without an account.
+      welcome: Welcome! You signed in successfully with Panamá Conecta.
+      privacy: We keep only a coded identifier to prevent duplicate accounts. We do not store your name, cédula number, email or other details from Panamá Conecta. A made-up name helps protect you even if someone breaks into our system.
+      nickname: My made-up name
+      nickname_help: Keep the suggestion or make up your own. Avoid real names, phone numbers and anything that could identify you.
+      email_help: Use any address you can access, preferably one that does not identify you. Confirm it to participate and get updates about your contributions.
+      about: Do not share confidential information or anything that could identify you.
+      staff: Staff sign-in
+      retention: Deletion is permanent. We keep a coded identifier so you cannot register again with the same cédula.
+      invalid_confirmation: This confirmation link is invalid for this site.
+      in_use: This cédula already verifies another account.
+      deleted: This cédula was used for a deleted account and cannot be registered again.
     email:
       footer:
         help: Help
         identity: How we protect your identity
         identity_page: identity-protection.html
-        operated_by: Platform run by Spektrum for the %{organization} consultation
+        operated_by: "%{organization}, run by Spektrum"
     panama_conecta_verification:
       failed: We could not complete verification with Panamá Conecta. Please start
         again.
@@ -17,13 +31,7 @@ en:
         errors:
           not_found: Panamá Conecta verification is not complete
         explanation: Verify your identity using Panamá Conecta
-        login_with_panama_conecta: If you sign in with Panamá Conecta, the platform
-          also links your account to your Panamá Conecta account. It uses the details
-          it receives, like your name and email, to sign you in or to create your
-          account. Even so, you can always change your details in your account afterward.
-          If you use email and password instead, select Send below to authorize your
-          account. The platform will still verify your cédula, but it will not link
-          the two accounts.
+        login_with_panama_conecta: Panamá Conecta verifies your cédula without sharing your profile with this account. Select Send to continue.
         name: Panamá Conecta
         continue: Continue to Panamá Conecta
         panama_conecta_members_only: |-
@@ -35,10 +43,5 @@ en:
           If your account has your name or email, the platform can see those details too.
   devise:
     login:
-      email_login_html: Sign in to Decidim with Panamá Conecta without a Decidim password.
-        Decidim uses the name and email it receives from Panamá Conecta to create
-        your account or sign you in. You can change those details later. <br><br>You
-        can also sign in with your email and password. Panamá Conecta will still verify
-        your cédula, but this platform won't link your account to your Panamá Conecta
-        account. Keeping the accounts separate can help protect your privacy.
+      email_login_html: You can also sign in with email and password.
       sign_in_panama_conecta: Log with Panamá Conecta
