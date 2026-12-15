@@ -192,11 +192,12 @@ You are good to go!
 ## Panamá Conecta SSO
 
 The Panamá Conecta integration is configured when `CONECTA_CLIENT_ID`
-and `CONECTA_CLIENT_TOKEN` are set. Set `CONECTA_LOGIN_ENABLED=true` to offer
-Panamá Conecta as a sign-in option. Leave it unset or blank to hide that option
-and require an active verification session for the Panamá Conecta callback.
-Signed-in participants can still verify their cédula. Any
-nonblank value, including `false` or `0`, enables the sign-in option.
+and `CONECTA_CLIENT_TOKEN` are set. For the Panamá deployment set
+`CONECTA_LOGIN_ONLY=true` and `CONECTA_VERIFICATION_ENABLED=false`. Enable the
+provider in the organization and include the Panamá Conecta authorization.
+Staff with dashboard access can use the unlisted `/staff/sign_in` page.
+Keep password recovery and two-factor authentication available to staff.
+Boolean switches accept `true` and `false`.
 
 If `CONECTA_CLIENT_DOMAIN` is unset, the
 current Decidim request host is used as the client domain. The client token is
@@ -206,7 +207,10 @@ sent to Panamá Conecta's `service-sso` endpoint and as the login `accessToken`.
 | --- | --- | --- | --- |
 | `CONECTA_CLIENT_ID` | Yes | — | Registered client ID required by the provider configuration. |
 | `CONECTA_CLIENT_TOKEN` | Yes | — | Registered `clientSecretToken`; sent in the `service-sso` JSON body and login URL. |
-| `CONECTA_LOGIN_ENABLED` | No | Unset | Shows the Panamá Conecta sign-in option when set to a nonblank value. |
+| `CONECTA_LOGIN_ENABLED` | No | false | Offer Panamá Conecta alongside other sign-in options. |
+| `CONECTA_LOGIN_ONLY` | No | false | Enable Panamá Conecta and restrict public registration and login to it. |
+| `CONECTA_VERIFICATION_ENABLED` | No | true | Allow separate verification from an existing account. Automatic verification on Conecta sign-in remains available. |
+| `CONECTA_RETAIN_IDENTITY_ON_DELETE` | No | true | Retain the identity HMAC on deletion to prevent re-registration in this organization. Changes apply to future deletions. |
 | `CONECTA_CLIENT_DOMAIN` | No | Current request host | Optional registered Decidim domain; used as OmniAuth's public host and the API request's `Referer`. |
 | `CONECTA_SITE` | No | `https://qapanamaconecta.aig.gob.pa` | Panamá Conecta login site; also sent as the `Origin` header to its API. |
 | `CONECTA_API_SITE` | No | `https://apiqapanamaconecta.aig.gob.pa:8443` | Base URL for the `service-sso` and user-info API requests. |
@@ -240,26 +244,14 @@ registered callback URL with a `token` query parameter. The strategy preserves
 that token exactly as it appears in the raw query string (including `+`), then
 posts it as a Bearer token to `/api/user/user-info`. Decidim immediately turns
 the returned cédula into a keyed HMAC marker using a key derived from its
-existing `SECRET_KEY_BASE`; only the marker is stored in the user's extended
-data and as the authorization unique ID. The raw cédula is not retained. Keep
-`SECRET_KEY_BASE` stable so the same cédula continues to produce the same
-marker.
+existing `SECRET_KEY_BASE`. Keep that secret stable. The marker is the only
+provider data passed to OmniAuth. It serves as the identity UID, verification
+marker and authorization identifier. Missing cédulas fail sign-in. Configure
+proxies and monitoring to omit query strings on callback requests.
 
-The current user-info response maps `user_id` to OmniAuth's UID,
-`nombre_completo` to the name, and `correo_electronico` to the email. If AIG
-omits `user_id`, the keyed marker is used as the UID fallback; cédula,
-identification, and email are never used as the stored provider UID. Only
-whitelisted profile fields and the marker are exposed as `raw_info`; credentials,
-cédula, and returned token fields are not retained in the OmniAuth auth hash.
-
-You can verify an existing email-and-password account without signing in to
-Decidim through Panamá Conecta. Decidim checks the cédula with Panamá Conecta and
-links the result to the account already signed in. It does not link that account
-to a Panamá Conecta account or use details from its profile. When you sign in
-through Panamá Conecta, Decidim links the accounts and uses details such as your
-name and email. In either case, Decidim can see which account was checked and
-spot if another account uses the same cédula. The code itself does not say who
-the person is; account details may identify them separately.
+Participants choose a nickname and enter their own email. Registration returns
+them to their original page. Confirmation signs them in and returns them there
+again. Standalone verification checks the marker without adding a login identity.
 
 **Callback CSRF limitation:** Panamá Conecta does not currently return the
 OmniAuth `state` value, and the strategy's state comparison is disabled. This

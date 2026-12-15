@@ -114,7 +114,17 @@ module OmniAuth::Strategies
     end
 
     describe "#callback_phase" do
-      it "preserves a literal plus in the callback token and maps the returned user profile" do
+      it "rejects a provider ID without a cédula" do
+        connection = double("Faraday connection")
+        capture_post(connection, faraday_response({ "result" => { "user_id" => "opaque" } }))
+        allow(strategy).to receive(:api_connection).and_return(connection)
+        set_request_env(strategy, "/users/auth/panama_conecta/callback?token=sample")
+        expect(strategy).to receive(:fail!).with(:invalid_credentials)
+        strategy.callback_phase
+        expect(captured_auth).to be_empty
+      end
+
+      it "preserves a literal plus in the callback token and discards all profile data except the keyed marker" do
         fixture_path = File.expand_path("../../../../spec/fixtures/oauth_callback_result.json", __dir__)
         fixture = JSON.parse(File.read(fixture_path))
         connection = double("Faraday connection")
@@ -145,19 +155,10 @@ module OmniAuth::Strategies
         )
 
         auth = captured_auth.fetch(:auth)
-        expect(auth.uid).to eq("00000000-0000-4000-8000-000000000000")
-        expect(auth.info).to include(
-          name: "Test OAuth Example User",
-          email: "oauth.user@example.org",
-          first_name: "Test",
-          last_name: "Example User"
-        )
-        expect(auth.credentials).to eq({})
-        expect(auth.extra.raw_info).to include(
-          "user_id", "nombre_completo", "correo_electronico",
-          "verification_marker" => Dbc::PanamaConectaMarker.generate("0-000-0000")
-        )
-        expect(auth.extra.raw_info).not_to include("cedula", "token", "associated_apps_token")
+        expect(auth.uid).to eq(Dbc::PanamaConectaMarker.generate("0-000-0000"))
+        expect(auth.info).to be_empty
+        expect(auth.credentials).to be_empty
+        expect(auth.extra).to be_blank
       end
     end
   end

@@ -59,10 +59,19 @@ module Dbc
     # Keep return destinations from requests that sent the guest to sign-in.
     def dbc_clear_public_return_path
       return if current_user || !response.successful? || skip_store_location? || redirect_url.present?
-      return unless ENV["ONBOARDING_SURVEY_ID"].present? || dbc_after_login_path
+      return store_location_for(:user, request.fullpath) if dbc_conecta_return_page?
+      return unless dbc_custom_landing?
 
       destination = stored_location_for(:user)
       store_location_for(:user, destination) if destination.present? && destination != request.fullpath
+    end
+
+    def dbc_custom_landing?
+      ENV["ONBOARDING_SURVEY_ID"].present? || dbc_after_login_path
+    end
+
+    def dbc_conecta_return_page?
+      Dbc::PanamaConectaVerification.login_enabled? && request.get? && !request.xhr?
     end
 
     def dbc_skip_survey_path

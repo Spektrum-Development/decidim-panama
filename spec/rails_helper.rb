@@ -10,6 +10,12 @@ ENV["RAILS_ENV"] ||= "test"
 # The Panama Conecta provider is conditionally mounted during application boot.
 # These public dummy values make its routes available to mocked system specs in
 # CI; OmniAuth test mode prevents any request from reaching the external API.
+ENV.delete("CONECTA_CLIENT_DOMAIN")
+# Exercise optional modes explicitly in specs, independently of local deployment settings.
+ENV["CONECTA_LOGIN_ONLY"] = "false"
+ENV["CONECTA_LOGIN_ENABLED"] = "false"
+ENV["CONECTA_VERIFICATION_ENABLED"] = "true"
+ENV["CONECTA_RETAIN_IDENTITY_ON_DELETE"] = "true"
 ENV["CONECTA_CLIENT_ID"] ||= "panama-conecta-test-client"
 ENV["CONECTA_CLIENT_TOKEN"] ||= "panama-conecta-test-token"
 ENV["CONECTA_SITE"] ||= "conecta.example.org"

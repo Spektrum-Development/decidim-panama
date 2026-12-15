@@ -1,0 +1,5 @@
+<!-- insert_before "p.help-text" -->
+
+<% if Dbc::PanamaConectaVerification.retain_identity? && current_user.identities.exists?(provider: "panama_conecta") %>
+  <p class="callout warning"><%= t("dbc.conecta.retention") %></p>
+<% end %>

@@ -2,6 +2,12 @@
 <% providers = current_organization.enabled_omniauth_providers.keys %>
 <% providers.delete(:panama_conecta) unless Dbc::PanamaConectaVerification.login_enabled? %>
 <% if Devise.mappings[:user].omniauthable? && providers.any? %>
+  <% if providers.include?(:panama_conecta) %>
+    <p class="mb-4"><%= t("dbc.conecta.prompt") %></p>
+    <div class="callout primary mb-4">
+      <%= t("dbc.conecta.login_privacy") %>
+    </div>
+  <% end %>
   <div class="login__omniauth<%= " login__omniauth__horizontal" if is_horizontal %>">
     <%- providers.each do |provider| %>
       <% link_classes = "login__omniauth-button login__omniauth-button--#{normalize_provider_name(provider)}" %>

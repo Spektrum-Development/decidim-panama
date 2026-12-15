@@ -3,15 +3,46 @@
 module Dbc
   module PanamaConectaVerification
     SESSION_KEY = "dbc.panama_conecta_verification"
-    REGISTRATION_SESSION_KEY = "dbc.panama_conecta_registration"
     SESSION_LIFETIME = 15.minutes
     HANDLER_NAME = "panama_conecta_handler"
 
     def self.login_enabled?
-      ENV["CONECTA_LOGIN_ENABLED"].present?
+      login_only? || enabled?("CONECTA_LOGIN_ENABLED")
+    end
+
+    def self.login_only?
+      enabled?("CONECTA_LOGIN_ONLY")
+    end
+
+    def self.standalone?
+      enabled?("CONECTA_VERIFICATION_ENABLED", "true")
+    end
+
+    def self.retain_identity?
+      enabled?("CONECTA_RETAIN_IDENTITY_ON_DELETE", "true")
+    end
+
+    def self.enabled?(key, default = "false")
+      ActiveModel::Type::Boolean.new.cast(ENV.fetch(key, default))
     end
 
     module StartAuthorization
+      private
+
+      def unauthorized_methods
+        return super if PanamaConectaVerification.standalone?
+
+        super.reject { |workflow| workflow.key.to_s == HANDLER_NAME }
+      end
+
+      def valid_handler
+        return head :not_found if handler_name == HANDLER_NAME && !PanamaConectaVerification.standalone?
+
+        super
+      end
+
+      public
+
       def create
         return super unless handler_name == Dbc::PanamaConectaVerification::HANDLER_NAME
 
@@ -31,84 +62,8 @@ module Dbc
       end
     end
 
-    # AIG does not return OmniAuth state. The session intent and user check gate the result to the
-    # browser session that started verification; the remaining callback CSRF limitation is documented
-    # in the README and must be resolved before production use.
-    module OmniauthCallback
-      # rubocop:disable Decidim/EnforcePermissionTo -- the pending session intent binds this callback to the signed-in user
-      def create
-        intent = session.delete(Dbc::PanamaConectaVerification::SESSION_KEY)
-        unless intent
-          auth_hash = request.env["omniauth.auth"]
-          if auth_hash&.provider == "panama_conecta"
-            return head :not_found unless Dbc::PanamaConectaVerification.login_enabled?
-
-            context = registration_verification_context(auth_hash)
-            if context
-              session[Dbc::PanamaConectaVerification::REGISTRATION_SESSION_KEY] = context
-            else
-              session.delete(Dbc::PanamaConectaVerification::REGISTRATION_SESSION_KEY)
-            end
-          end
-
-          response = super
-          complete_registration_verification
-          return response
-        end
-
-        intent = intent.with_indifferent_access
-        return fail_verification(intent[:return_to]) unless valid_intent?(intent)
-
-        auth_hash = request.env["omniauth.auth"]
-        marker = verification_marker_from(auth_hash)
-        return fail_verification(intent[:return_to]) unless marker
-
-        authorize_current_user(intent[:return_to], marker)
-      end
-
-      def failure
-        intent = session.delete(Dbc::PanamaConectaVerification::SESSION_KEY)
-        unless intent
-          session.delete(Dbc::PanamaConectaVerification::REGISTRATION_SESSION_KEY) if params[:strategy] == "panama_conecta"
-          return super
-        end
-
-        fail_verification(intent.with_indifferent_access[:return_to])
-      end
-      # rubocop:enable Decidim/EnforcePermissionTo
-
+    module Grant
       private
-
-      def registration_verification_context(auth_hash)
-        marker = verification_marker_from(auth_hash)
-        return unless marker
-
-        {
-          "uid" => auth_hash.uid.to_s,
-          "marker" => marker,
-          "started_at" => Time.current.to_i
-        }
-      end
-
-      def complete_registration_verification
-        context = session[Dbc::PanamaConectaVerification::REGISTRATION_SESSION_KEY]
-        return unless context
-
-        context = context.with_indifferent_access
-        if context[:started_at].to_i + Dbc::PanamaConectaVerification::SESSION_LIFETIME <= Time.current.to_i
-          session.delete(Dbc::PanamaConectaVerification::REGISTRATION_SESSION_KEY)
-          return
-        end
-
-        user = current_user
-        return unless user
-
-        session.delete(Dbc::PanamaConectaVerification::REGISTRATION_SESSION_KEY)
-        return unless user.organization == current_organization
-        return unless user.identities.exists?(provider: "panama_conecta", uid: context[:uid])
-
-        grant_panama_conecta_authorization(user, context[:marker], user.organization)
-      end
 
       def grant_panama_conecta_authorization(user, marker, organization)
         previous_extended_data = user.extended_data.deep_dup
@@ -136,6 +91,39 @@ module Dbc
         Rails.logger.error "Panamá Conecta member verification failed" if outcome == :invalid
         outcome
       end
+    end
+
+    # AIG does not return OmniAuth state. The session intent and user check gate the result to the
+    # browser session that started verification; the remaining callback CSRF limitation is documented
+    # in the README and must be resolved before production use.
+    module OmniauthCallback
+      include Grant
+
+      # rubocop:disable Decidim/EnforcePermissionTo -- the pending session intent binds this callback to the signed-in user
+      def create
+        intent = session.delete(Dbc::PanamaConectaVerification::SESSION_KEY)
+        return super unless intent
+        return head :not_found unless PanamaConectaVerification.standalone?
+
+        intent = intent.with_indifferent_access
+        return fail_verification(intent[:return_to]) unless valid_intent?(intent)
+
+        auth_hash = request.env["omniauth.auth"]
+        marker = verification_marker_from(auth_hash)
+        return fail_verification(intent[:return_to]) unless marker
+
+        authorize_current_user(intent[:return_to], marker)
+      end
+
+      def failure
+        intent = session.delete(Dbc::PanamaConectaVerification::SESSION_KEY)
+        return super unless intent
+
+        fail_verification(intent.with_indifferent_access[:return_to])
+      end
+      # rubocop:enable Decidim/EnforcePermissionTo
+
+      private
 
       def valid_intent?(intent)
         current_user.present? && current_user.id == intent[:user_id].to_i &&
@@ -147,12 +135,14 @@ module Dbc
       def verification_marker_from(auth_hash)
         return unless auth_hash && auth_hash.provider == "panama_conecta"
 
-        raw_info = auth_hash.extra&.raw_info
-        marker = raw_info&.[]("verification_marker") || raw_info&.[](:verification_marker)
+        marker = auth_hash.uid
         marker if marker.is_a?(String) && marker.match?(/\A[0-9a-f]{64}\z/)
       end
 
       def authorize_current_user(return_to, marker)
+        identity = Decidim::Identity.find_by(organization: current_organization, provider: "panama_conecta", uid: marker)
+        return fail_verification(return_to) if identity && identity.user != current_user
+
         outcome = grant_panama_conecta_authorization(current_user, marker, current_organization)
 
         if outcome == :ok
