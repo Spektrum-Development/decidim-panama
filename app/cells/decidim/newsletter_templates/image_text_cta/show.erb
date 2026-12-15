@@ -26,7 +26,7 @@ table.button table td {
         <table class="row content image">
           <tr>
             <th class="small-12 first columns">
-              <%= main_image %>
+              <%= image_tag URI.join(decidim.root_url(host: organization.host), newsletter.template.images_container.attached_uploader(:main_image).path).to_s %>
             </th>
             <th class="expander"></th>
           </tr>
