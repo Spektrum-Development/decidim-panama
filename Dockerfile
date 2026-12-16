@@ -79,10 +79,11 @@ RUN apt-get update && \
     libicu76 \
     libvips libvips-tools \
     curl \
-    p7zip && \
+    p7zip \
+    clamav clamav-daemon clamav-freshclam && \
     apt-get clean
 
-EXPOSE 3000
+
 
 ENV RAILS_LOG_TO_STDOUT=true
 ENV RAILS_SERVE_STATIC_FILES=true
@@ -99,7 +100,17 @@ COPY --from=builder --chown=app:app /usr/local/bundle/ /usr/local/bundle/
 COPY --from=builder --chown=app:app /code /code
 RUN mkdir -p /code/tmp/pids && chown app:app /code/tmp /code/tmp/pids
 
+# Directories ClamAV writes to, owned by the app user
+RUN mkdir -p /var/run/clamav /var/lib/clamav /var/log/clamav \
+ && chown -R app:app /var/run/clamav /var/lib/clamav /var/log/clamav
+
 USER app
+
+COPY ./clamd.conf /etc/clamav/clamd.conf
+COPY ./freshclam.conf /etc/clamav/freshclam.conf
+
+EXPOSE 3000
+
 HEALTHCHECK --interval=1m --timeout=5s --start-period=30s \
   CMD curl -fsS http://localhost:3000/up || exit 1
 ENTRYPOINT ["/code/entrypoint.sh"]

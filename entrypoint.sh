@@ -22,5 +22,13 @@ else
 	echo "⚠️ Skipping migrations"
 fi
 
+# Running freshclam
+freshclam || exit 1
+echo "✅ Freshclam is up to date"
+freshclam -d --quiet || exit 1
+echo "✅ Freshclam daemon is running"
+clamd || exit 1
+echo "✅ ClamAV daemon is running"
+
 echo "🚀 $@"
 exec "$@"
