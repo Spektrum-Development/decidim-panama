@@ -18,6 +18,7 @@ gem "decidim-decidim_awesome", github: "decidim-ice/decidim-module-decidim_aweso
 gem "decidim-extra_user_fields", github: "openpoke/decidim-module-extra_user_fields", branch: "main"
 gem "decidim-templates", DECIDIM_VERSION
 gem "decidim-term_customizer", github: "openpoke/decidim-module-term_customizer", branch: "main"
+gem "decidim-antivirus", github: "mainio/decidim-module-antivirus", branch: "main"
 
 gem "bootsnap", "~> 1.3"
 gem "deface"
