@@ -1,7 +1,7 @@
-version: '3'
 services:
   app:
-    image: ghcr.io/spektrum-development/decidim-panama:main
+    build: 
+      context: .
     volumes:
       - .:/code
       - bundle:/usr/local/bundle
@@ -10,17 +10,32 @@ services:
       - PORT=3000
       - DATABASE_HOST=pg
       - DATABASE_USERNAME=postgres
-      - RAILS_ENV=development
     ports:
       - 3000:3000
     links:
       - pg
+      - clamav
+    depends_on:
+      - pg
+      - clamav
     command: bundle exec puma
   pg:
-    image: postgres
+    image: postgres:18-alpine
+    restart: always
     volumes:
-      - pg-data:/var/lib/postgresql/data
+      - pg-data:/var/lib/postgresql
+    environment:
+      - POSTGRES_HOST_AUTH_METHOD=trust
+      - POSTGRES_DB=decidim_panama_development
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+  clamav:
+    image: clamav/clamav:latest
+    volumes:
+      - clamav-db:/var/lib/clamav
+      - ./clamd.conf:/etc/clamav/clamd.conf:ro
 volumes:
   node_modules: {}
   bundle: {}
   pg-data: {}
+  clamav-db: {}
