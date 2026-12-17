@@ -13,7 +13,7 @@ gem "decidim-conferences", DECIDIM_VERSION
 # gem "decidim-design", DECIDIM_VERSION
 gem "decidim-elections", DECIDIM_VERSION
 # gem "decidim-initiatives", DECIDIM_VERSION
-gem "decidim-antivirus", github: "mainio/decidim-module-antivirus", branch: "main"
+gem "decidim-antivirus", github: "mainio/decidim-module-antivirus", branch: "main", require: false
 gem "decidim-content_review", path: "decidim-content_review", require: "decidim/content_review"
 gem "decidim-decidim_awesome", github: "decidim-ice/decidim-module-decidim_awesome", branch: "main"
 gem "decidim-extra_user_fields", github: "openpoke/decidim-module-extra_user_fields", branch: "main"

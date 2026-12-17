@@ -97,7 +97,8 @@ COPY ./entrypoint.sh /code/entrypoint.sh
 COPY --from=builder --chown=app:app /usr/local/bundle/ /usr/local/bundle/
 COPY --from=builder --chown=app:app /code /code
 RUN mkdir -p /code/tmp/pids && chown app:app /code/tmp /code/tmp/pids
-COPY ./clamd-client.conf /etc/clamav/clamd.conf
+COPY --chown=app:app ./clamd-client.conf /etc/clamav/clamd-client.conf
+RUN touch /etc/clamav/clamd-clamdscan.conf && chown app:app /etc/clamav/clamd-clamdscan.conf
 
 USER app
 
