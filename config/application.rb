@@ -14,7 +14,7 @@ require "rails/test_unit/railtie"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-require "decidim/antivirus" if ENV["WITH_ANTIVIRUS"].present?
+require "decidim/antivirus" if Decidim::Env.new("WITH_ANTIVIRUS").present?
 
 module DecidimPanama
   class Application < Rails::Application
