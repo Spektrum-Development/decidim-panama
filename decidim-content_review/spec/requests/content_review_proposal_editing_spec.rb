@@ -148,6 +148,14 @@ RSpec.describe "Editing a proposal after its check" do
     end
 
     it_behaves_like "a locked proposal", edit: "edit_draft", update: "/update_draft", back: "/review"
+    it_behaves_like "a locked proposal", back: "/review"
+
+    it "refuses other participants" do
+      sign_in create(:user, :confirmed, organization:)
+      get "/en#{proposal_path}/edit"
+
+      expect(flash[:alert]).to eq("You are not authorized to perform this action.")
+    end
 
     context "and its answer is removed after the publication" do
       before do

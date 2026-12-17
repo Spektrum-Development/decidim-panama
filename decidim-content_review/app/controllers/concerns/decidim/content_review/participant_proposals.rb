@@ -33,6 +33,12 @@ module Decidim
 
       private
 
+      def proposal
+        return super unless action_name.in?(%w(edit update))
+
+        super || (@proposal = Decidim::Proposals::Proposal.not_hidden.where(component: current_component, id: ProposalReview.submitted_ids).find_by(id: params[:id]))
+      end
+
       def refuse_locked_proposal
         return unless @proposal&.created_by?(current_user) && @proposal.content_review_locked?
 
