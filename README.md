@@ -90,6 +90,29 @@ sign-in page and form submissions at `/system/admins/sign_in`. Leave it unset
 to allow System administrators to sign in. This setting leaves participant
 sign-in and existing System administrator sessions available.
 
+## Attachment scanning with ClamAV
+
+Rails reads `WITH_ANTIVIRUS` at startup. Set it to `true` or `1` to enable scanning.
+An unset or blank value, `false`, `0` or `no` disables scanning.
+`Decidim::Env` ignores case but keeps surrounding spaces. All other non-blank values,
+including `off`, `f` and `" false "`, enable scanning.
+
+The supplied Docker Compose configuration defaults to `true` when the variable is unset.
+To disable scanning, put `WITH_ANTIVIRUS=false` in the Compose `.env` file and
+run `docker compose up -d app`. The ClamAV service still starts.
+
+For other Docker deployments, put the app and ClamAV on the same private network.
+Pass these environment variables to the app container, adjusting the endpoint as needed:
+
+```dotenv
+WITH_ANTIVIRUS=true
+CLAMAV_HOST=clamav
+CLAMAV_PORT=3310
+```
+
+Recreate the app container after changing its environment. With scanning enabled,
+run `bundle exec rails ratonvirus:test` inside the app container to verify the connection.
+
 ## Production job queue
 
 Production uses Sidekiq for Active Job and Redis for queue storage. Set

@@ -1,5 +1,13 @@
 #!/bin/bash
 
+CLAMAV_HOST="${CLAMAV_HOST:-clamav}"
+CLAMAV_PORT="${CLAMAV_PORT:-3310}"
+
+sed \
+  -e "s|{{CLAMAV_HOST}}|${CLAMAV_HOST}|g" \
+  -e "s|{{CLAMAV_PORT}}|${CLAMAV_PORT}|g" \
+  /etc/clamav/clamd-client.conf > /etc/clamav/clamd-clamdscan.conf
+
 # Puma's configured PID file is under tmp/pids, which is removed during image cleanup.
 mkdir -p tmp/pids
 

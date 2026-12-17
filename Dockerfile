@@ -79,10 +79,9 @@ RUN apt-get update && \
     libicu76 \
     libvips libvips-tools \
     curl \
+    clamdscan \
     p7zip && \
     apt-get clean
-
-EXPOSE 3000
 
 ENV RAILS_LOG_TO_STDOUT=true
 ENV RAILS_SERVE_STATIC_FILES=true
@@ -98,8 +97,13 @@ COPY ./entrypoint.sh /code/entrypoint.sh
 COPY --from=builder --chown=app:app /usr/local/bundle/ /usr/local/bundle/
 COPY --from=builder --chown=app:app /code /code
 RUN mkdir -p /code/tmp/pids && chown app:app /code/tmp /code/tmp/pids
+COPY --chown=app:app ./clamd-client.conf /etc/clamav/clamd-client.conf
+RUN touch /etc/clamav/clamd-clamdscan.conf && chown app:app /etc/clamav/clamd-clamdscan.conf
 
 USER app
+
+EXPOSE 3000
+
 HEALTHCHECK --interval=1m --timeout=5s --start-period=30s \
   CMD curl -fsS http://localhost:3000/up || exit 1
 ENTRYPOINT ["/code/entrypoint.sh"]

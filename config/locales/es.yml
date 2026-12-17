@@ -45,3 +45,8 @@ es:
     login:
       email_login_html: También puedes iniciar sesión con correo y contraseña.
       sign_in_panama_conecta: Iniciar sesión con Panamá Conecta
+  errors:
+    messages:
+      antivirus_virus_detected: contiene un virus
+      antivirus_client_error: no se pudo procesar para el análisis antivirus
+      antivirus_file_not_found: no se encontró para el análisis antivirus
