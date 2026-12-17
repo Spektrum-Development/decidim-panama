@@ -118,6 +118,7 @@ en:
       name: Content review
       pending: Pending review
       submissions:
+        locked: This proposal is under review or already reviewed, so it can no longer be edited.
         show:
           back: Back to proposals
           fact_check: Our team will fact-check factual claims in your proposal where applicable.

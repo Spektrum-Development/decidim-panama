@@ -3,6 +3,12 @@
 module Decidim
   module ContentReview
     module ParticipantProposals
+      extend ActiveSupport::Concern
+
+      prepended do
+        before_action :refuse_locked_proposal, only: [:edit, :update, :edit_draft, :update_draft] # rubocop:disable Rails/LexicallyScopedActionFilter -- defined in the core controller
+      end
+
       def publish
         return super unless HoldProposalPublication.review_required?(@proposal)
 
@@ -26,6 +32,13 @@ module Decidim
       end
 
       private
+
+      def refuse_locked_proposal
+        return unless @proposal&.created_by?(current_user) && @proposal.content_review_locked?
+
+        path = @proposal.draft? ? review_proposal_path(@proposal) : proposal_path(@proposal)
+        redirect_to path, alert: t("decidim.content_review.submissions.locked")
+      end
 
       def proposal_draft
         Decidim::Proposals::Proposal.from_all_author_identities(current_user)
