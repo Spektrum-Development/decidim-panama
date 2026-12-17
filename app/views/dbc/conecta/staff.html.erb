@@ -1,0 +1,12 @@
+<%= render layout: "layouts/decidim/shared/layout_center" do %>
+  <h1 class="title-decorator my-12"><%= t("dbc.conecta.staff") %></h1>
+  <%= decidim_form_for(resource, namespace: "session", as: :user, url: "/staff/sign_in", html: { class: "new_user_" }) do |f| %>
+    <div class="form__wrapper">
+      <%= render "decidim/decidim_awesome/hashcash/hidden_field", zone: :login %>
+      <%= f.email_field :email, autocomplete: "username", required: true %>
+      <%= render "decidim/account/password_fields", form: f %>
+      <%= link_to t("devise.shared.links.forgot_your_password"), decidim.new_user_password_path %>
+      <%= f.submit t("devise.sessions.new.log_in"), class: "button button__lg button__secondary" %>
+    </div>
+  <% end %>
+<% end %>

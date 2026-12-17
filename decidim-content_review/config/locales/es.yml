@@ -118,6 +118,7 @@ es:
       name: Revisión de contenido
       pending: Pendiente de revisión
       submissions:
+        locked: Esta propuesta está en revisión o ya fue revisada, por lo que no se puede editar.
         show:
           back: Volver a las propuestas
           fact_check: Nuestro equipo verificará las afirmaciones de hecho de su propuesta cuando corresponda.

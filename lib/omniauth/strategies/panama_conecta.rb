@@ -27,29 +27,8 @@ module OmniAuth
       option :service_sso_path, "/api/sso/service-sso"
       option :user_info_path, "/api/user/user-info"
 
-      # Keep Decidim's identity provider ID opaque. Older AIG responses can omit it, in which case
-      # use Decidim's keyed marker rather than persisting a cédula or email.
-      uid do
-        user_info["user_id"] || verification_marker
-      end
-
-      info do
-        {
-          name: user_info["nombre_completo"] || user_info["full_name"] || composed_name,
-          email: user_info["correo_electronico"] || user_info["email"],
-          first_name: user_info["primer_nombre"],
-          last_name: %w(apellido_paterno apellido_materno apellido_casada)
-                     .filter_map { |field| user_info[field].presence }.join(" ")
-        }
-      end
-
-      extra do
-        safe_fields = %w(
-          user_id nombre_completo correo_electronico primer_nombre segundo_nombre
-          apellido_paterno apellido_materno apellido_casada
-        )
-        { raw_info: user_info.slice(*safe_fields).merge("verification_marker" => verification_marker) }
-      end
+      uid { verification_marker }
+      info { {} }
 
       def request_phase
         return fail!(:missing_client_token) if options.client_token.to_s.empty?
@@ -102,11 +81,13 @@ module OmniAuth
           request.headers["Origin"] = options.client_options[:site].to_s.sub(%r{/+$}, "")
           request.headers["Referer"] = configured_client_domain
         end
-        @user_info = parse_response(response).fetch("result")
-        @user_info = @user_info.fetch("data", @user_info) if @user_info.is_a?(Hash)
-        # The API result may include a cédula. Convert it to a keyed marker before it enters
-        # OmniAuth's auth hash or Decidim's database.
-        @verification_marker = Dbc::PanamaConectaMarker.generate(user_info["cedula"] || user_info["identification"])
+        result = parse_response(response).fetch("result")
+        profile = result.fetch("data", result) if result.is_a?(Hash)
+        return fail!(:invalid_credentials) unless profile.is_a?(Hash)
+
+        @verification_marker = Dbc::PanamaConectaMarker.generate(profile["cedula"].presence || profile["identification"])
+        return fail!(:invalid_credentials) unless verification_marker
+
         env["omniauth.auth"] = auth_hash
         call_app!
       rescue Faraday::Error, JSON::ParserError, KeyError
@@ -114,19 +95,10 @@ module OmniAuth
         fail!(:invalid_credentials)
       end
 
-      def user_info
-        @user_info || {}
-      end
-
       # This provider's callback token is one-time input to user validation, not a credential to
       # retain. Override the OAuth2 fetcher method because OmniAuth merges inherited DSL blocks.
       def credentials
         {}
-      end
-
-      def composed_name
-        %w(primer_nombre segundo_nombre apellido_paterno apellido_materno apellido_casada)
-          .filter_map { |field| user_info[field].presence }.join(" ")
       end
 
       private

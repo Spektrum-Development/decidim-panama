@@ -1,0 +1,5 @@
+<!-- replace "erb[loud]:contains('sign_in_disabled')" -->
+
+<% unless Dbc::PanamaConectaVerification.login_only? %>
+  <%= cell("decidim/announcement", t("sign_in_disabled", scope: "decidim.devise.sessions.new"), callout_class: "warning") %>
+<% end %>

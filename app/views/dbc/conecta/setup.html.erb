@@ -1,0 +1,36 @@
+<%= render layout: "layouts/decidim/shared/layout_center" do %>
+  <div class="flex justify-center">
+    <h1 class="title-decorator my-12"><%= t("dbc.conecta.welcome") %></h1>
+  </div>
+
+  <div class="text-lg text-gray-2">
+    <p>
+      <%= t("dbc.conecta.privacy") %>
+    </p>
+  </div>
+
+  <div class="login__info-required">
+    <%= form_required_explanation %>
+  </div>
+
+  <%= decidim_form_for(@form, namespace: "registration", as: resource_name, url: decidim.omniauth_registrations_path(resource_name), html: { id: "omniauth-register-form" }, data: { controller: "user-registration-form" }) do |f| %>
+
+    <div class="form__wrapper">
+      <%= f.text_field :nickname, label: t("dbc.conecta.nickname"), help_text: t("dbc.conecta.nickname_help"), autocomplete: "off", required: true, maxlength: 20, data: { controller: "character-counter" } %>
+      <%= f.email_field :email, help_text: t("dbc.conecta.email_help"), autocomplete: "off", required: true %>
+
+      <%= render partial: "decidim/devise/shared/tos_fields", locals: { form: f, user: :user } %>
+
+      <%= f.hidden_field :pending_oauth_token %>
+    </div>
+
+    <div class="form__wrapper-block">
+      <button type="submit" class="button button__lg button__secondary">
+        <span><%= t("decidim.devise.omniauth_registrations.new.complete_profile") %></span>
+        <%= icon "arrow-right-line", class: "fill-current" %>
+      </button>
+    </div>
+  <% end %>
+<% end %>
+
+<%= render "decidim/devise/shared/newsletter_modal" %>
