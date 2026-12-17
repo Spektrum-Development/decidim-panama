@@ -10,6 +10,10 @@ services:
       - PORT=3000
       - DATABASE_HOST=pg
       - DATABASE_USERNAME=postgres
+      - RAILS_ENV=development
+      - WITH_ANTIVIRUS=true
+      - CLAMAV_HOST=clamav
+      - CLAMAV_PORT=3310
     ports:
       - 3000:3000
     links:
