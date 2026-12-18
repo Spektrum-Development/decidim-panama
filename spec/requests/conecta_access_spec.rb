@@ -80,6 +80,8 @@ RSpec.describe "Panamá Conecta access" do
     participant = organization.users.find_by!(email: "bird@example.org")
     expect(participant.name).to eq(participant.nickname)
     expect(participant).not_to be_confirmed
+    get callback
+    expect(response).to redirect_to("/en/users/confirmation/new")
     reset!
     host! organization.host
     get "/en/users/confirmation", params: { confirmation_token: participant.confirmation_token }
@@ -221,12 +223,14 @@ RSpec.describe "Panamá Conecta access" do
 
     it "lets the participant use a different address" do
       old_token = participant.confirmation_token
+      old_cookies = cookies.to_hash
       perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: "1", user: { email: "robin@example.org" } } }
       expect(response).to redirect_to("/en/users/sign_in")
       expect(flash[:notice]).to include("new email address")
       expect(participant.reload.email).to eq("robin@example.org")
       expect(emails.last.to).to eq(["robin@example.org"])
 
+      old_cookies.each { |name, value| cookies[name] = value }
       perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: "1", user: { email: "wren@example.org" } } }
       expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
       expect(participant.reload.email).to eq("robin@example.org")

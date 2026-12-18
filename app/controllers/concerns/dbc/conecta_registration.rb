@@ -90,11 +90,11 @@ module Dbc
       elsif user.confirmed?
         redirect_to new_user_session_path, alert: t("devise.failure.#{user.inactive_message}")
       else
-        destination = stored_location_for(:user)
+        destination = stored_location_for(:user) || user.extended_data[RETURN_KEY]
         destination = decidim.root_path unless destination.to_s.match?(%r{\A/(?!/)[^\\[:space:][:cntrl:]]*\z})
         ResendConectaConfirmation.call(user)
         user.update!(extended_data: user.extended_data.merge(RETURN_KEY => destination))
-        session["conecta_unconfirmed"] = { "id" => user.id, "at" => Time.current.to_i }
+        session["conecta_unconfirmed"] = { "id" => user.id, "at" => Time.current.to_i, "token" => user.confirmation_token }
         redirect_to new_user_confirmation_path
       end
     end
@@ -132,11 +132,11 @@ module Dbc
         pending = session["conecta_unconfirmed"]
         return unless pending.is_a?(Hash) && pending["at"].to_i + PanamaConectaVerification::SESSION_LIFETIME > Time.current.to_i
 
-        user = current_organization.users.find_by(id: pending["id"])
+        user = current_organization.users.find_by(id: pending["id"], confirmation_token: pending["token"])
         user unless user.nil? || user.confirmed? || user.deleted? || user.blocked? || ConectaAccess.staff?(user)
       end
 
-      # One change per Panamá Conecta sign-in, so the form cannot send mail to any address on demand.
+      # One change per Panamá Conecta sign-in: the new token closes the page, so the form cannot send mail to any address on demand.
       def change_conecta_email(user, email)
         user.skip_reconfirmation!
         # A new token, so the link sent to the previous address stops working.
@@ -146,7 +146,6 @@ module Dbc
         end
 
         user.resend_confirmation_instructions
-        session.delete("conecta_unconfirmed")
         redirect_to new_user_session_path, notice: t("dbc.conecta.unconfirmed.changed")
       end
 
