@@ -187,8 +187,24 @@ describe "Panama Conecta verification" do
       expect(page).to have_content("Verify with Panamá Conecta")
       click_on "Send"
 
-      expect(page).to have_content("There was a problem creating the authorization.")
+      expect(page).to have_content("This Panamá Conecta identity has already verified another account on this site.")
+      expect(page).to have_no_content("There was a problem creating the authorization.")
+      expect(page).to have_no_content(other_user.nickname)
       expect(user.reload.extended_data.with_indifferent_access).not_to have_key(:panama_conecta_marker)
+      expect(Decidim::Authorization.find_by(user:, name: "panama_conecta_handler")).to be_nil
+      expect(Decidim::Verifications::Conflict.find_by(current_user: user, managed_user: other_user)).to be_present
+    end
+
+    it "explains in Spanish that the identity already verified another account", driver: :rack_test do
+      other_user = create(:user, :confirmed, organization:)
+      Decidim::Authorization.create!(user: other_user, name: "panama_conecta_handler", unique_id: verification_marker, granted_at: Time.current)
+      user.update!(locale: "es")
+      login_as user, scope: :user
+      visit decidim_verifications.authorizations_path(locale: "es")
+      within(".authorizations-list") { click_on "Panamá Conecta" }
+      click_on "Enviar"
+      click_on "Continuar a Panamá Conecta"
+      expect(page).to have_content("Esta identidad de Panamá Conecta ya verificó otra cuenta en este sitio.")
       expect(Decidim::Authorization.find_by(user:, name: "panama_conecta_handler")).to be_nil
     end
   end

@@ -82,13 +82,13 @@ module Dbc
           Decidim::Verifications::AuthorizeUser.call(handler, organization) do
             on(:ok) { outcome = :ok }
             on(:transferred) { outcome = :ok }
-            on(:invalid) { outcome = :invalid }
+            on(:invalid) { outcome = handler.unique? ? :invalid : :duplicate }
           end
         ensure
           user.update!(extended_data: previous_extended_data) if outcome != :ok && user.extended_data != previous_extended_data
         end
 
-        Rails.logger.error "Panamá Conecta member verification failed" if outcome == :invalid
+        Rails.logger.error "Panamá Conecta member verification failed" if [:invalid, :duplicate].include?(outcome)
         outcome
       end
     end
@@ -147,6 +147,8 @@ module Dbc
 
         if outcome == :ok
           redirect_to return_to, notice: I18n.t("authorizations.create.success", scope: "decidim.verifications")
+        elsif outcome == :duplicate
+          redirect_to return_to, alert: I18n.t("dbc.panama_conecta_verification.already_used")
         else
           redirect_to return_to, alert: I18n.t("authorizations.create.error", scope: "decidim.verifications")
         end
