@@ -212,7 +212,7 @@ RSpec.describe "Panamá Conecta access" do
 
       travel 6.minutes
       perform_enqueued_jobs { post "/en/users/confirmation" }
-      expect(flash[:notice]).to include("again")
+      expect(flash[:notice]).to include("resent successfully")
       perform_enqueued_jobs { post "/en/users/confirmation" }
       expect(flash[:alert]).to include("a moment ago")
       expect(emails.size).to eq(2)
@@ -223,7 +223,7 @@ RSpec.describe "Panamá Conecta access" do
       old_token = participant.confirmation_token
       perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: "1", user: { email: "robin@example.org" } } }
       expect(response).to redirect_to("/en/users/sign_in")
-      expect(flash[:notice]).to include("new address")
+      expect(flash[:notice]).to include("new email address")
       expect(participant.reload.email).to eq("robin@example.org")
       expect(emails.last.to).to eq(["robin@example.org"])
 

@@ -17,14 +17,14 @@ es:
       deleted: Esta cédula se usó en una cuenta eliminada y no puede volver a registrarse.
       unconfirmed:
         title: Revisa tu correo
-        sent: Tu cuenta está creada, pero debes confirmar tu correo electrónico antes de participar. Enviamos un enlace de confirmación a %{email}. Revisa también la carpeta de correo no deseado.
+        sent: Se ha enviado un mensaje con un enlace de confirmación a %{email}. Abre el enlace para activar tu cuenta. Si no lo has recibido, revisa la carpeta de correo no deseado.
         resend: Reenviar el correo
-        resent: Enviamos de nuevo el correo de confirmación.
-        wait: Acabamos de enviar el correo. Espera unos minutos antes de pedir otro.
+        resent: Correo de confirmación reenviado con éxito.
+        wait: El correo se ha enviado hace un momento. Espera unos minutos antes de solicitar otro.
         other: Nueva dirección de correo
         other_help: "¿La dirección es incorrecta? Escribe la correcta y te enviaremos el enlace allí."
         change: Usar otra dirección
-        changed: Enviamos el enlace de confirmación a la nueva dirección. Ábrelo para iniciar sesión.
+        changed: Hemos enviado un correo electrónico para verificar tu nueva dirección de correo electrónico. Abre el enlace para activar tu cuenta.
         expired: Esta página ya no está disponible. Inicia sesión de nuevo con Panamá Conecta.
     email:
       footer:
