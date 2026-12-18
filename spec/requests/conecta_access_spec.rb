@@ -238,7 +238,7 @@ RSpec.describe "Panamá Conecta access" do
       old_cookies = cookies.to_hash
       perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
       expect(response).to redirect_to("/en/users/sign_in")
-      expect(flash[:notice]).to include("new email address")
+      expect(flash[:notice]).to include("If the address can be used")
       expect(participant.reload.email).to eq("robin@example.org")
       expect(emails.last.to).to eq(["robin@example.org"])
 
@@ -256,6 +256,22 @@ RSpec.describe "Panamá Conecta access" do
       expect(participant.reload).not_to be_confirmed
       get "/en/users/confirmation", params: { confirmation_token: participant.confirmation_token }
       expect(participant.reload).to be_confirmed
+    end
+
+    it "sends the confirmation email only after the transaction commits" do
+      in_transaction = []
+      record = lambda do |*, payload|
+        in_transaction << ActiveRecord::Base.connection.current_transaction.joinable? if payload[:job].is_a?(ActionMailer::MailDeliveryJob)
+      end
+      ActiveSupport::Notifications.subscribed(record, "perform.active_job") do
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+        travel 6.minutes
+        perform_enqueued_jobs { get callback }
+        travel 6.minutes
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: session["conecta_unconfirmed"]["form_token"] } }
+      end
+      expect(emails.last(3).map(&:to)).to eq([["robin@example.org"]] * 3)
+      expect(in_transaction).to eq([false] * 3)
     end
 
     it "keeps the address when the previous one is confirmed while the form is sent" do
@@ -318,28 +334,91 @@ RSpec.describe "Panamá Conecta access" do
       expect(response.body).to include("a*@e******.org")
     end
 
-    it "gives one answer for every refused address and closes the page after three of them" do
-      old_cookies = cookies.to_hash
-      ["not-an-address", user.email].each do |email|
+    it "answers an address of another account like a free one, also to an older cookie" do
+      token = participant.confirmation_token
+      accounts = []
+      answers = [user.email, "robin@example.org"].map do |email|
+        travel 6.minutes
+        perform_enqueued_jobs { get callback }
+        old_cookies = cookies.to_hash
+        page_token = session["conecta_unconfirmed"]["form_token"]
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: page_token, user: { email: } } }
+        answer = [response.status, response.location, flash.to_hash, session["conecta_unconfirmed"]]
+        accounts << [participant.reload.email, participant.confirmation_token]
+        old_cookies.each { |name, value| cookies[name] = value }
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: page_token, user: { email: } } }
+        answer += [response.status, response.location, flash.to_hash]
+        follow_redirect!
+        answer
+      end
+      expect(answers.first).to eq(answers.last)
+      expect(answers.first[2]["notice"]).to include("If the address can be used")
+      expect(answers.first.last["alert"]).to include("Sign in with Panamá Conecta again")
+      expect(accounts.first).to eq(["bird@example.org", token])
+      expect(accounts.last.first).to eq("robin@example.org")
+      expect(user.reload.email).not_to eq("robin@example.org")
+      expect(emails.map(&:to)).to eq(([["bird@example.org"]] * 3) + [["robin@example.org"]])
+    end
+
+    it "answers like a free address when another account takes it at the same moment" do
+      token = participant.confirmation_token
+      user.skip_reconfirmation!
+      allow(Dbc::ConectaAccess).to receive(:staff?).and_wrap_original do |method, account|
+        allow(account).to receive(:valid?).and_wrap_original do |valid, *args|
+          valid.call(*args).tap { user.update!(email: "robin@example.org") if account.email == "robin@example.org" }
+        end
+        method.call(account)
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+      expect(response).to redirect_to("/en/users/sign_in")
+      expect(flash[:notice]).to include("If the address can be used")
+      expect(session["conecta_unconfirmed"]).to be_nil
+      expect([participant.reload.email, participant.confirmation_token]).to eq(["bird@example.org", token])
+      expect(emails.size).to eq(1)
+    end
+
+    it "refuses a badly formed address and ignores spaces around it" do
+      ["not-an-address", "robin@example.org\u200B", "bird@example.org\u200B", "robin@\u00A0example.org"].each do |email|
         perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: } } }
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include("We cannot use this address")
-        expect(response.body).not_to include("already been taken", "is invalid")
+        expect(response.body).not_to include("is invalid")
       end
-      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: user.email } } }
-      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
-
-      old_cookies.each { |name, value| cookies[name] = value }
-      get check_page
-      expect(response.body).not_to include("b***@e******.org")
-
-      get callback
-      follow_redirect!
-      expect(response.body).to include("b***@e******.org")
-      post "/en/users/confirmation", params: { form_token: session["conecta_unconfirmed"]["form_token"], user: { email: user.email } }
-      expect(response).to have_http_status(:unprocessable_content)
       expect(participant.reload.email).to eq("bird@example.org")
-      expect(emails.size).to eq(1)
+
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "\u00A0Bird@example.org\u00A0" } } }
+      expect(flash[:alert]).to include("a moment ago")
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org\u00A0" } } }
+      expect(participant.reload.email).to eq("robin@example.org")
+      expect(emails.size).to eq(2)
+    end
+
+    it "accepts one change of address every five minutes, for a taken address as for a free one" do
+      expect(participant).not_to be_confirmed
+      change_address = lambda do |email|
+        travel 1.second
+        perform_enqueued_jobs { get callback }
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: session["conecta_unconfirmed"]["form_token"], user: { email: } } }
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+      expect(participant.reload.email).to eq("robin@example.org")
+      ["wren@example.org", user.email].each do |email|
+        change_address.call(email)
+        expect(response).to redirect_to(check_page)
+        expect(flash[:alert]).to include("before changing the address again")
+      end
+
+      travel 6.minutes
+      change_address.call(user.email)
+      expect(flash[:notice]).to include("If the address can be used")
+      change_address.call("wren@example.org")
+      expect(flash[:alert]).to include("before changing the address again")
+
+      travel 6.minutes
+      change_address.call("wren@example.org")
+      expect(flash[:notice]).to include("If the address can be used")
+      expect(participant.reload.email).to eq("wren@example.org")
+      expect(emails.map(&:to).flatten).to eq(%w(bird@example.org robin@example.org robin@example.org robin@example.org wren@example.org))
     end
 
     it "treats the current address written in other capitals as the same address" do
@@ -499,6 +578,21 @@ RSpec.describe "Panamá Conecta access" do
       expect(emails.size).to eq(2)
     end
 
+    it "re-reads the account under the lock before sending from the ordinary form" do
+      reset!
+      host! organization.host
+      [-> { participant.update!(confirmation_sent_at: Time.current) }, -> { participant.update!(blocked: true) }].each do |other_request|
+        travel 6.minutes
+        allow(Dbc::ResendConectaConfirmation).to receive(:call).and_wrap_original do |method, account|
+          other_request.call
+          method.call(account)
+        end
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { user: { email: "bird@example.org" } } }
+        expect(flash[:notice]).to include("If your email address exists")
+      end
+      expect(emails.size).to eq(1)
+    end
+
     it "treats an address that is not a form field like an empty one" do
       perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: "x" } }
       expect(flash[:alert]).to include("a moment ago")
@@ -510,6 +604,196 @@ RSpec.describe "Panamá Conecta access" do
       empty_address = [response.location, flash.to_hash]
       post "/en/users/confirmation", params: { user: "x" }
       expect([response.location, flash.to_hash]).to eq(empty_address)
+    end
+  end
+
+  context "when the email from Panamá Conecta is used" do
+    let(:emails) { ActionMailer::Base.deliveries }
+    let(:setup_token) { Nokogiri::HTML(response.body).at_css("[name='user[pending_oauth_token]']")["value"] }
+    let(:staff) { create(:user, :admin, :confirmed, organization:) }
+
+    before do
+      allow(Dbc::PanamaConectaVerification).to receive(:use_email?).and_return(true)
+      OmniAuth.config.mock_auth[:panama_conecta] = OmniAuth::AuthHash.new(provider: "panama_conecta", uid: marker, info: { email: "bird@example.org" })
+    end
+
+    def complete_setup(**fields)
+      perform_enqueued_jobs { post "/en/omniauth_registrations", params: { user: { pending_oauth_token: setup_token, nickname: "green_bird", tos_agreement: "1" }.merge(fields) } }
+    end
+
+    it "creates a confirmed account with that email, sends no confirmation email and signs the participant in" do
+      get "/en?tab=recent"
+      get "/en/users/sign_in"
+      expect(Nokogiri::HTML(response.body).css(".callout").text).to include("We use your email from Panamá Conecta in order to create and account")
+      get callback
+      expect(response.body).to include("My made-up name", "We store your email from Panamá Conecta")
+      expect(response.body).not_to include("user[email]", "bird@example.org")
+      complete_setup(email: "intruder@example.org")
+
+      participant = organization.users.find_by!(email: "bird@example.org")
+      expect(response).to redirect_to("/en?tab=recent")
+      expect(session["warden.user.user.key"]).to be_present
+      expect(participant).to be_confirmed
+      expect(participant.identities.pluck(:uid)).to eq([marker])
+      expect(Decidim::Authorization.find_by(user: participant, name: "panama_conecta_handler")).to be_granted
+      expect([participant.name, participant.nickname]).to eq(%w(green_bird green_bird))
+      expect(Decidim::User.where(email: "intruder@example.org")).to be_empty
+      expect(emails.map(&:subject)).not_to include("Confirmation instructions")
+      expect(session["conecta_unconfirmed"]).to be_nil
+    end
+
+    it "keeps nothing else from Panamá Conecta" do
+      OmniAuth.config.mock_auth[:panama_conecta] = OmniAuth::AuthHash.new(
+        provider: "panama_conecta", uid: marker,
+        info: { email: "bird@example.org", name: "Real Name", nickname: "real_name" },
+        extra: { raw_info: { "nombre_completo" => "Real Name" } }
+      )
+      get callback
+      complete_setup(email: "")
+
+      participant = organization.users.find_by!(email: "bird@example.org")
+      expect([participant.name, participant.nickname]).to eq(%w(green_bird green_bird))
+      expect(participant.attributes.to_s).not_to include("Real Name", "real_name")
+    end
+
+    it "keeps the email out of the cache" do
+      cache = ActiveSupport::Cache::MemoryStore.new
+      allow(Rails).to receive(:cache).and_return(cache)
+      get callback
+      expect(cache.read("decidim/omniauth_registration/raw_data/#{setup_token}")).to be_nil
+      allow(Rails.logger).to receive(:warn).and_call_original
+      complete_setup
+
+      expect(organization.users.find_by!(email: "bird@example.org")).to be_confirmed
+      expect(Rails.logger).not_to have_received(:warn).with(/raw_data/)
+    end
+
+    it "neither keeps nor uses the email when verifying a signed-in account" do
+      sign_in user
+      post "/en/authorizations", params: { handler: "panama_conecta_handler" }
+      expect(session[Dbc::PanamaConectaVerification::SESSION_KEY]).to be_present
+      get callback
+
+      expect(Decidim::Authorization.find_by!(user:, name: "panama_conecta_handler").unique_id).to eq(marker)
+      expect(user.reload.email).not_to eq("bird@example.org")
+      expect(session["omniauth_registration"]).to be_nil
+      expect(Decidim::User.where(email: "bird@example.org")).to be_empty
+    end
+
+    it "asks for an email and its confirmation when Panamá Conecta sends none" do
+      OmniAuth.config.mock_auth[:panama_conecta] = OmniAuth::AuthHash.new(provider: "panama_conecta", uid: marker, info: {})
+      get callback
+      expect(response.body).to include("user[email]", "We do not store your name, cédula number, email")
+      complete_setup(email: "robin@example.org")
+
+      expect(response).to redirect_to("/en/users/confirmation/new")
+      expect(organization.users.find_by!(email: "robin@example.org")).not_to be_confirmed
+      expect(emails.map(&:to)).to eq([["robin@example.org"]])
+    end
+
+    it "keeps today's flow and texts when the setting is off, even for an email left in the session" do
+      get callback
+      allow(Dbc::PanamaConectaVerification).to receive(:use_email?).and_return(false)
+      complete_setup(email: "robin@example.org")
+
+      expect(response).to redirect_to("/en/users/confirmation/new")
+      expect(organization.users.pluck(:email)).to eq(["robin@example.org"])
+      get "/en/users/sign_in"
+      expect(Nokogiri::HTML(response.body).css(".callout").text).to include("We do not store your name, email or cédula number")
+    end
+
+    it "does not attach the identity to an existing participant or staff account with that email" do
+      participant = create(:user, :confirmed, organization:)
+      [[participant, :email], [staff, :email], [participant, :unconfirmed_email]].each do |account, column|
+        original = account.reload[column]
+        account.skip_reconfirmation!
+        account.update!(column => "bird@example.org")
+        get callback
+        expect(response).to redirect_to("/en/users/sign_in")
+        expect(flash[:alert]).to eq("We could not complete your sign-up. Please contact the organization.")
+        expect(session["omniauth_registration"]).to be_nil
+        expect(account.reload.identities).to be_empty
+        account.skip_reconfirmation!
+        account.update!(column => original)
+      end
+      expect(Decidim::Identity.count).to eq(0)
+      expect(session["warden.user.user.key"]).to be_nil
+    end
+
+    it "refuses the email when an account takes it before the sign-up is sent" do
+      get callback
+      create(:user, :confirmed, organization:, email: "bird@example.org")
+      complete_setup
+
+      expect(response).to redirect_to("/en/users/sign_in")
+      expect(flash[:alert]).to include("Please contact the organization")
+      expect(Decidim::Identity.count).to eq(0)
+      expect(session["warden.user.user.key"]).to be_nil
+    end
+
+    it "rolls everything back when a staff account takes the email at the same moment" do
+      accepted_tos_version = staff.reload.accepted_tos_version
+      get callback
+      allow(Decidim::CreateOmniauthRegistration).to receive(:call).and_wrap_original do |method, *args, &block|
+        staff.skip_reconfirmation!
+        staff.update!(email: "bird@example.org")
+        method.call(*args, &block)
+      end
+      complete_setup
+
+      expect(response).to redirect_to("/en/users/sign_in")
+      expect(flash[:alert]).to include("Please contact the organization")
+      expect(Decidim::Identity.count).to eq(0)
+      expect(Decidim::Authorization.count).to eq(0)
+      expect(staff.reload.email).not_to eq("bird@example.org")
+      expect(staff.accepted_tos_version).to eq(accepted_tos_version)
+      expect(session["warden.user.user.key"]).to be_nil
+    end
+
+    it "creates a separate account when the email belongs to an account in another organization" do
+      other = create(:user, :admin, :confirmed, email: "bird@example.org")
+      get callback
+      expect(response.body).to include("My made-up name")
+      complete_setup
+
+      expect(session["warden.user.user.key"]).to be_present
+      expect(organization.users.find_by!(email: "bird@example.org")).to be_confirmed
+      expect(other.reload.identities).to be_empty
+      expect(Decidim::Identity.find_by!(uid: marker).organization).to eq(organization)
+    end
+
+    it "creates one account when an older cookie sends the sign-up again" do
+      get callback
+      old_cookies = cookies.to_hash
+      token = setup_token
+      complete_setup
+      reset!
+      host! organization.host
+      old_cookies.each { |name, value| cookies[name] = value }
+      perform_enqueued_jobs { post "/en/omniauth_registrations", params: { user: { pending_oauth_token: token, nickname: "red_bird", tos_agreement: "1" } } }
+
+      expect(organization.users.pluck(:email, :nickname)).to eq([%w(bird@example.org green_bird)])
+      expect(Decidim::Identity.count).to eq(1)
+    end
+
+    it "does not change the email of a returning participant or confirm one who has not confirmed" do
+      allow(Dbc::PanamaConectaVerification).to receive(:use_email?).and_return(false)
+      get callback
+      complete_setup(email: "robin@example.org")
+      allow(Dbc::PanamaConectaVerification).to receive(:use_email?).and_return(true)
+      participant = organization.users.find_by!(email: "robin@example.org")
+
+      OmniAuth.config.mock_auth[:panama_conecta] = OmniAuth::AuthHash.new(provider: "panama_conecta", uid: marker, info: { email: "robin@example.org" })
+      get callback
+      expect(response).to redirect_to("/en/users/confirmation/new")
+      expect(participant.reload).not_to be_confirmed
+
+      participant.confirm
+      OmniAuth.config.mock_auth[:panama_conecta] = OmniAuth::AuthHash.new(provider: "panama_conecta", uid: marker, info: { email: "bird@example.org" })
+      get callback
+      expect(session["warden.user.user.key"]).to be_present
+      expect(participant.reload.email).to eq("robin@example.org")
+      expect(organization.users.count).to eq(1)
     end
   end
 

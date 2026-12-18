@@ -5,7 +5,7 @@
   <% if providers.include?(:panama_conecta) %>
     <p class="mb-4"><%= t("dbc.conecta.prompt") %></p>
     <div class="callout primary mb-4">
-      <%= t("dbc.conecta.login_privacy") %>
+      <%= Dbc::PanamaConectaVerification.use_email? ? t("dbc.conecta.login_privacy_email") : t("dbc.conecta.login_privacy") %>
     </div>
   <% end %>
   <div class="login__omniauth<%= " login__omniauth__horizontal" if is_horizontal %>">

@@ -48,6 +48,7 @@ end
 
 Rails.application.config.to_prepare do
   Decidim::User.singleton_class.prepend(Dbc::ConectaAuthentication)
+  Decidim::User.prepend(Dbc::DeviseNotificationsAfterCommit)
   Decidim::Organization.prepend(Dbc::ConectaAccess::Organization)
   Decidim::Devise::SessionsController.prepend(Dbc::ConectaAccess::Sessions)
   Decidim::Devise::PasswordsController.prepend(Dbc::ConectaAccess::Passwords)
@@ -62,9 +63,10 @@ Rails.application.config.to_prepare do
   Decidim::DestroyAccount.prepend(Dbc::ConectaAccess::Deletion)
   Decidim::Devise::OmniauthRegistrationsController.prepend(Dbc::ConectaRegistration)
   Decidim::Devise::ConfirmationsController.prepend(Dbc::ConectaRegistration::Confirmation)
+  Decidim::Devise::ConfirmationsController.prepend(Dbc::ConectaUnconfirmedPage)
 end
 
-# A sign-in by anyone closes the "Check your email" page left open in the same browser.
+# Any sign-in discards a pending "Check your email" page.
 Warden::Manager.after_set_user except: :fetch do |_user, warden, _options|
-  warden.request.session.delete("conecta_unconfirmed")
+  warden.request.session.delete(Dbc::ConectaUnconfirmedPage::SESSION_KEY)
 end
