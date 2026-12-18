@@ -58,7 +58,6 @@ module Dbc
       register_with_conecta
     end
 
-    # Taken only from the provider response stored in the session at the callback, and only for a new account.
     def conecta_email(identity)
       verified_email if identity.nil? && PanamaConectaVerification.use_email?
     end
@@ -81,7 +80,7 @@ module Dbc
       @form.name = @form.nickname = @form.normalized_nickname if @form.nickname.present?
     end
 
-    # The session already holds what sign-up needs, so the provider response is not kept in the cache.
+    # Removes the provider response that core keeps in the cache.
     def store_pending_oauth_data!
       data = super
       Rails.cache.delete(raw_data_cache_key(pending_oauth_token)) if data[:provider] == "panama_conecta"
@@ -104,7 +103,7 @@ module Dbc
       email = @conecta_email
       Decidim::CreateOmniauthRegistration.call(@form, email) do
         on(:ok) do |user|
-          # Core links an existing account with this email; undo that inside the organization lock's transaction.
+          # Core links an existing account by email.
           if email && !user.previously_new_record?
             refuse_conecta_email
             raise ActiveRecord::Rollback

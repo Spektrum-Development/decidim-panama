@@ -3,7 +3,7 @@
 module Dbc
   # Helpers for the "Check your email" page.
   module ConectaUnconfirmedPageHelper
-    # Keeps the first letter of the name and of the domain, and the top-level domain: b***@e******.org.
+    # Masks an email as b***@e******.org.
     def masked_email(email)
       local, domain = email.split("@")
       name, tld = domain.to_s.split(/(?=\.[^.]*\z)/)

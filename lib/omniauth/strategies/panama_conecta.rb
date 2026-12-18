@@ -125,7 +125,6 @@ module OmniAuth
 
       attr_reader :verification_marker, :conecta_email
 
-      # An unusable address counts as missing, so the participant is asked for one.
       def email_from(profile)
         return unless Dbc::PanamaConectaVerification.use_email?
 

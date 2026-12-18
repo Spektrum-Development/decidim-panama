@@ -65,7 +65,7 @@ Rails.application.config.to_prepare do
   Decidim::Devise::ConfirmationsController.prepend(Dbc::ConectaUnconfirmedPage)
 end
 
-# A sign-in by anyone closes the "Check your email" page left open in the same browser.
+# Any sign-in discards a pending "Check your email" page.
 Warden::Manager.after_set_user except: :fetch do |_user, warden, _options|
   warden.request.session.delete(Dbc::ConectaUnconfirmedPage::SESSION_KEY)
 end

@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Dbc
-  # Changes the address of an unconfirmed participant from the "Check your email" page, at most once every five minutes.
-  # An address taken by another account gets the same answer as a free one.
+  # A command to change the email of an unconfirmed participant.
   class ChangeConectaEmail < Decidim::Command
     def initialize(user, email, page, organization)
       @user = user
@@ -38,7 +37,7 @@ module Dbc
 
     def save_email
       @user.skip_reconfirmation!
-      # A new token, so the link sent to the previous address stops working.
+      # Resetting the token invalidates the link sent to the previous email.
       @user.transaction(requires_new: true) { @user.update(email: @email, unconfirmed_email: nil, confirmation_token: nil) }
     rescue ActiveRecord::RecordNotUnique
       false

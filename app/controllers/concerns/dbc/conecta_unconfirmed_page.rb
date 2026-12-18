@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Dbc
-  # "Check your email" page of the confirmations controller for a participant who returns unconfirmed from Panamá Conecta.
+  # The "Check your email" page for unconfirmed Panamá Conecta participants.
   module ConectaUnconfirmedPage
     SESSION_KEY = "conecta_unconfirmed"
     EMAIL_CHANGED_KEY = "conecta_email_changed_at"
@@ -14,7 +14,6 @@ module Dbc
       Devise.token_generator.digest(Decidim::User, :confirmation_token, token) if token.present?
     end
 
-    # The session keeps only a digest, so it never carries a working confirmation link.
     def self.session_data(user)
       {
         "user_id" => user.id,
@@ -24,7 +23,6 @@ module Dbc
       }
     end
 
-    # The page closes when its link is replaced or the address changes after it was opened.
     def self.open_for?(user, page, organization)
       digest = page["confirmation_digest"].to_s
       digest.present? &&
@@ -63,7 +61,7 @@ module Dbc
       user = resource_class.find_first_by_auth_conditions(confirmation_token: token) if token.present?
       return super unless user
 
-      # Devise looks the token up again under the lock, so a link replaced by an email change no longer confirms.
+      # Devise finds the token again inside the lock.
       user.with_lock do
         check_conecta_confirmation
         super unless performed?
@@ -100,7 +98,6 @@ module Dbc
       current_organization.users.find_by(unconfirmed_email: email) || current_organization.users.find_by(email:)
     end
 
-    # Answers as Devise does for any address, whether or not an email was sent.
     def resend_from_ordinary_form(user)
       ResendConectaConfirmation.call(user)
       self.resource = user
