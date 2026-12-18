@@ -14,7 +14,7 @@ en:
       login_privacy: We do not store your name, email or cédula number from Panamá
         Conecta. We keep only a code derived from your cédula to recognize your account
         and prevent duplicates.
-      login_privacy_email: We will use your email from Panamá Conecta in order to
+      login_privacy_email: We use your email from Panamá Conecta in order to
         create and account. Once your account is created, you can change your email
         in your profile page. We do not store your name or cédula number. We also
         keep a code derived from your cédula to recognize your account and prevent

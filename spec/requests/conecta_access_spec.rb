@@ -624,7 +624,7 @@ RSpec.describe "Panamá Conecta access" do
     it "creates a confirmed account with that email, sends no confirmation email and signs the participant in" do
       get "/en?tab=recent"
       get "/en/users/sign_in"
-      expect(Nokogiri::HTML(response.body).css(".callout").text).to include("We store your email from Panamá Conecta")
+      expect(Nokogiri::HTML(response.body).css(".callout").text).to include("We use your email from Panamá Conecta in order to create and account")
       get callback
       expect(response.body).to include("My made-up name", "We store your email from Panamá Conecta")
       expect(response.body).not_to include("user[email]", "bird@example.org")
