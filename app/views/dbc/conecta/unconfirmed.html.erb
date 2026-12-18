@@ -1,0 +1,29 @@
+<% add_decidim_page_title(t("dbc.conecta.unconfirmed.title")) %>
+
+<%= render layout: "layouts/decidim/shared/layout_center" do %>
+  <div class="flex justify-center">
+    <h1 class="title-decorator my-12"><%= t("dbc.conecta.unconfirmed.title") %></h1>
+  </div>
+
+  <div class="text-lg text-gray-2">
+    <p><%= t("dbc.conecta.unconfirmed.sent", email: @masked_email) %></p>
+  </div>
+
+  <div class="form__wrapper-block">
+    <%= button_to t("dbc.conecta.unconfirmed.resend"), confirmation_path(resource_name), params: { form_token: @form_token }, class: "button button__lg button__secondary" %>
+  </div>
+
+  <%= decidim_form_for(resource, namespace: "confirmation", as: resource_name, url: confirmation_path(resource_name), html: { method: :post }) do |f| %>
+    <%= hidden_field_tag :form_token, @form_token, id: nil %>
+
+    <div class="form__wrapper">
+      <%= f.email_field :email, label: t("dbc.conecta.unconfirmed.other"), help_text: t("dbc.conecta.unconfirmed.other_help"), autocomplete: "email", required: true %>
+    </div>
+
+    <div class="form__wrapper-block">
+      <button type="submit" class="button button__lg button__transparent-secondary">
+        <%= t("dbc.conecta.unconfirmed.change") %>
+      </button>
+    </div>
+  <% end %>
+<% end %>
