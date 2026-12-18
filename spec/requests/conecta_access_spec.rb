@@ -76,7 +76,7 @@ RSpec.describe "Panamá Conecta access" do
     expect(response.body).to include("My made-up name")
     token = Nokogiri::HTML(response.body).at_css("[name='user[pending_oauth_token]']")["value"]
     post "/en/omniauth_registrations", params: { user: { pending_oauth_token: token, nickname: "green_bird", name: "Ignored", email: "bird@example.org", tos_agreement: "1" } }
-    expect(response).to redirect_to(path)
+    expect(response).to redirect_to("/en/users/confirmation/new")
     participant = organization.users.find_by!(email: "bird@example.org")
     expect(participant.name).to eq(participant.nickname)
     expect(participant).not_to be_confirmed
@@ -174,6 +174,148 @@ RSpec.describe "Panamá Conecta access" do
     user.update!(admin: true)
     post "/en/users/password", params: { user: { email: user.email } }
     expect(user.reload.reset_password_token).to be_present
+  end
+
+  context "when the participant has not confirmed their email" do
+    let(:participant) { organization.users.find_by!(email: "bird@example.org") }
+    let(:check_page) { "/en/users/confirmation/new" }
+    let(:emails) { ActionMailer::Base.deliveries }
+    let(:new_address) { { conecta: "1", user: { email: "robin@example.org" } } }
+
+    before do
+      get callback
+      token = Nokogiri::HTML(response.body).at_css("[name='user[pending_oauth_token]']")["value"]
+      perform_enqueued_jobs { post "/en/omniauth_registrations", params: { user: { pending_oauth_token: token, nickname: "green_bird", email: "bird@example.org", tos_agreement: "1" } } }
+    end
+
+    it "shows where the email went on the first sign-in and on later ones" do
+      expect(response).to redirect_to(check_page)
+      follow_redirect!
+      expect(response.body).to include("Check your email", "b***@e******.org")
+      expect(response.body).not_to include("bird@example.org")
+
+      perform_enqueued_jobs { get callback }
+      expect(response).to redirect_to(check_page)
+      expect(session["warden.user.user.key"]).to be_nil
+      expect(emails.size).to eq(1)
+
+      travel 6.minutes
+      2.times { perform_enqueued_jobs { get callback } }
+      expect(emails.size).to eq(2)
+    end
+
+    it "resends the email on request, at most once every five minutes" do
+      perform_enqueued_jobs { post "/en/users/confirmation" }
+      expect(response).to redirect_to(check_page)
+      expect(flash[:alert]).to include("a moment ago")
+      expect(emails.size).to eq(1)
+
+      travel 6.minutes
+      perform_enqueued_jobs { post "/en/users/confirmation" }
+      expect(flash[:notice]).to include("again")
+      perform_enqueued_jobs { post "/en/users/confirmation" }
+      expect(flash[:alert]).to include("a moment ago")
+      expect(emails.size).to eq(2)
+      expect(emails.map { |email| email.body.encoded[/confirmation_token=[\w-]+/] }.uniq.size).to eq(1)
+    end
+
+    it "lets the participant use a different address" do
+      old_token = participant.confirmation_token
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: "1", user: { email: "robin@example.org" } } }
+      expect(response).to redirect_to("/en/users/sign_in")
+      expect(flash[:notice]).to include("new address")
+      expect(participant.reload.email).to eq("robin@example.org")
+      expect(emails.last.to).to eq(["robin@example.org"])
+
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: "1", user: { email: "wren@example.org" } } }
+      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+      expect(participant.reload.email).to eq("robin@example.org")
+
+      perform_enqueued_jobs { get callback }
+      follow_redirect!
+      expect(response.body).to include("r****@e******.org")
+      expect(emails.size).to eq(2)
+
+      get "/en/users/confirmation", params: { confirmation_token: old_token }
+      expect(participant.reload).not_to be_confirmed
+      get "/en/users/confirmation", params: { confirmation_token: participant.confirmation_token }
+      expect(participant.reload).to be_confirmed
+    end
+
+    it "hides a one-letter name too" do
+      participant.skip_reconfirmation!
+      participant.update!(email: "a@example.org")
+      get check_page
+      expect(response.body).to include("a*@e******.org")
+    end
+
+    it "keeps the address when the new one is not valid or belongs to another account" do
+      ["not-an-address", user.email].each do |email|
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { user: { email: } } }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(participant.reload.email).to eq("bird@example.org")
+      end
+      expect(emails.size).to eq(1)
+    end
+
+    shared_examples "a closed page" do
+      it "shows the ordinary page and keeps the address" do
+        get check_page
+        expect(response.body).to include("Resend confirmation instructions")
+        expect(response.body).not_to include("b***@e******.org")
+
+        perform_enqueued_jobs { post "/en/users/confirmation", params: new_address }
+        expect(response).to redirect_to("/en/users/sign_in")
+        expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+        expect(participant.reload.email).to eq("bird@example.org")
+        expect(emails.size).to eq(1)
+      end
+    end
+
+    context "and the page is opened in another browser" do
+      before do
+        reset!
+        host! organization.host
+      end
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and fifteen minutes have passed since the sign-in" do
+      before { travel 16.minutes }
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and the account belongs to staff" do
+      before { participant.update!(admin: true) }
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and the account is blocked" do
+      before { participant.update!(blocked: true) }
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and the account is in another organization" do
+      before { participant.update!(organization: create(:organization)) }
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and someone else signs in from the same browser" do
+      before do
+        other = create(:user, :confirmed, organization:)
+        create(:identity, user: other, organization:, provider: "panama_conecta", uid: "e" * 64)
+        OmniAuth.config.mock_auth[:panama_conecta] = OmniAuth::AuthHash.new(provider: "panama_conecta", uid: "e" * 64, info: {})
+        get callback
+        expect(session["warden.user.user.key"]).to be_present
+      end
+
+      it_behaves_like "a closed page"
+    end
   end
 
   it "can disable standalone verification independently" do

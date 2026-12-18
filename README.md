@@ -272,9 +272,10 @@ provider data passed to OmniAuth. It serves as the identity UID, verification
 marker and authorization identifier. Missing cédulas fail sign-in. Configure
 proxies and monitoring to omit query strings on callback requests.
 
-Participants choose a nickname and enter their own email. Registration returns
-them to their original page. Confirmation signs them in and returns them there
-again. Standalone verification checks the marker without adding a login identity.
+Participants choose a nickname and enter their own email. Until they confirm it,
+each sign-in shows a page with the masked address, where they can resend the email
+or use a different address. Confirmation signs them in and returns them to their
+original page. Standalone verification checks the marker without adding a login identity.
 
 **Callback CSRF limitation:** Panamá Conecta does not currently return the
 OmniAuth `state` value, and the strategy's state comparison is disabled. This

@@ -83,6 +83,7 @@ module Dbc
 
     def finish_conecta_login(user)
       clear_pending_oauth_data!
+      session.delete("conecta_unconfirmed")
       if user.active_for_authentication? && user.confirmed?
         grant_panama_conecta_authorization(user, @form.uid, current_organization)
         sign_in_and_redirect user, event: :authentication, two_factor: (:bypassed if bypass_two_factor?)
@@ -91,16 +92,74 @@ module Dbc
       else
         destination = stored_location_for(:user)
         destination = decidim.root_path unless destination.to_s.match?(%r{\A/(?!/)[^\\[:space:][:cntrl:]]*\z})
-        user.resend_confirmation_instructions unless user.previously_new_record?
+        ResendConectaConfirmation.call(user)
         user.update!(extended_data: user.extended_data.merge(RETURN_KEY => destination))
-        redirect_to destination, notice: t("devise.registrations.signed_up_but_unconfirmed")
+        session["conecta_unconfirmed"] = { "id" => user.id, "at" => Time.current.to_i }
+        redirect_to new_user_confirmation_path
       end
     end
 
     module Confirmation
       include PanamaConectaVerification::Grant
 
+      # rubocop:disable Decidim/EnforcePermissionTo -- open only to the browser that has just returned from Panamá Conecta
+      def new
+        user = conecta_unconfirmed_user
+        return super unless user
+
+        self.resource = resource_class.new
+        render_conecta_unconfirmed(user)
+      end
+
+      def create
+        user = conecta_unconfirmed_user
+        return super unless user || params[:conecta]
+        return redirect_to(new_user_session_path, alert: t("dbc.conecta.unconfirmed.expired")) unless user
+
+        email = params.dig(:user, :email).to_s.strip.downcase
+        return change_conecta_email(user, email) if email.present? && email != user.email
+
+        ResendConectaConfirmation.call(user) do
+          on(:ok) { redirect_to new_user_confirmation_path, notice: t("dbc.conecta.unconfirmed.resent") }
+          on(:invalid) { redirect_to new_user_confirmation_path, alert: t("dbc.conecta.unconfirmed.wait") }
+        end
+      end
+      # rubocop:enable Decidim/EnforcePermissionTo
+
       private
+
+      def conecta_unconfirmed_user
+        pending = session["conecta_unconfirmed"]
+        return unless pending.is_a?(Hash) && pending["at"].to_i + PanamaConectaVerification::SESSION_LIFETIME > Time.current.to_i
+
+        user = current_organization.users.find_by(id: pending["id"])
+        user unless user.nil? || user.confirmed? || user.deleted? || user.blocked? || ConectaAccess.staff?(user)
+      end
+
+      # One change per Panamá Conecta sign-in, so the form cannot send mail to any address on demand.
+      def change_conecta_email(user, email)
+        user.skip_reconfirmation!
+        # A new token, so the link sent to the previous address stops working.
+        unless user.update(email:, unconfirmed_email: nil, confirmation_token: nil)
+          self.resource = user
+          return render_conecta_unconfirmed(user, :unprocessable_content)
+        end
+
+        user.resend_confirmation_instructions
+        session.delete("conecta_unconfirmed")
+        redirect_to new_user_session_path, notice: t("dbc.conecta.unconfirmed.changed")
+      end
+
+      def render_conecta_unconfirmed(user, status = :ok)
+        local, domain = user.email_in_database.split("@")
+        name, tld = domain.to_s.split(/(?=\.[^.]*\z)/)
+        @masked_email = "#{conecta_mask(local)}@#{conecta_mask(name)}#{tld}"
+        render "dbc/conecta/unconfirmed", status:
+      end
+
+      def conecta_mask(text)
+        text.to_s[0].to_s + ("*" * [text.to_s.size - 1, 1].max)
+      end
 
       def check_conecta_confirmation
         return unless PanamaConectaVerification.login_only?

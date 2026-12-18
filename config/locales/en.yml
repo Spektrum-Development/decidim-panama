@@ -15,6 +15,17 @@ en:
       invalid_confirmation: This confirmation link is invalid for this site.
       in_use: This cédula already verifies another account.
       deleted: This cédula was used for a deleted account and cannot be registered again.
+      unconfirmed:
+        title: Check your email
+        sent: Your account is ready, but you need to confirm your email address before you can take part. We sent a confirmation link to %{email}. Check your spam folder too.
+        resend: Resend the email
+        resent: We sent the confirmation email again.
+        wait: We sent the email a moment ago. Wait a few minutes before asking for another one.
+        other: New email address
+        other_help: Is the address wrong? Type the right one and we will send the link there.
+        change: Use a different address
+        changed: We sent the confirmation link to the new address. Open it to sign in.
+        expired: This page is no longer open. Sign in with Panamá Conecta again.
     email:
       footer:
         help: Help

@@ -15,6 +15,17 @@ es:
       invalid_confirmation: Este enlace de confirmación no es válido para este sitio.
       in_use: Esta cédula ya verifica otra cuenta.
       deleted: Esta cédula se usó en una cuenta eliminada y no puede volver a registrarse.
+      unconfirmed:
+        title: Revisa tu correo
+        sent: Tu cuenta está creada, pero debes confirmar tu correo electrónico antes de participar. Enviamos un enlace de confirmación a %{email}. Revisa también la carpeta de correo no deseado.
+        resend: Reenviar el correo
+        resent: Enviamos de nuevo el correo de confirmación.
+        wait: Acabamos de enviar el correo. Espera unos minutos antes de pedir otro.
+        other: Nueva dirección de correo
+        other_help: "¿La dirección es incorrecta? Escribe la correcta y te enviaremos el enlace allí."
+        change: Usar otra dirección
+        changed: Enviamos el enlace de confirmación a la nueva dirección. Ábrelo para iniciar sesión.
+        expired: Esta página ya no está disponible. Inicia sesión de nuevo con Panamá Conecta.
     email:
       footer:
         help: Ayuda
