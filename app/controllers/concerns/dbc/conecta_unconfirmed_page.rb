@@ -125,7 +125,7 @@ module Dbc
           session.delete(SESSION_KEY)
           redirect_to new_user_session_path, notice: t("dbc.conecta.unconfirmed.changed")
         end
-        on(:wait) { redirect_to new_user_confirmation_path, alert: t("dbc.conecta.unconfirmed.wait") }
+        on(:wait) { redirect_to new_user_confirmation_path, alert: t("dbc.conecta.unconfirmed.change_wait") }
         on(:invalid) do
           self.resource = resource_class.new(email:)
           resource.errors.add(:email, t("dbc.conecta.unconfirmed.refused"))

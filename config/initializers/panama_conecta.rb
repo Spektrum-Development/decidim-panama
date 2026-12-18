@@ -48,6 +48,7 @@ end
 
 Rails.application.config.to_prepare do
   Decidim::User.singleton_class.prepend(Dbc::ConectaAuthentication)
+  Decidim::User.prepend(Dbc::DeviseNotificationsAfterCommit)
   Decidim::Organization.prepend(Dbc::ConectaAccess::Organization)
   Decidim::Devise::SessionsController.prepend(Dbc::ConectaAccess::Sessions)
   Decidim::Devise::PasswordsController.prepend(Dbc::ConectaAccess::Passwords)

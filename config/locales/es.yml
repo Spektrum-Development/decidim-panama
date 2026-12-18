@@ -13,10 +13,10 @@ es:
       login_privacy: No guardamos tu nombre, correo electrónico ni número de cédula
         de Panamá Conecta. Solo conservamos un código generado a partir de tu cédula
         para reconocer tu cuenta y evitar duplicados.
-      login_privacy_email: Guardamos tu correo electrónico de Panamá Conecta para
-        contactarte. No guardamos tu nombre ni tu número de cédula. También conservamos
-        un código generado a partir de tu cédula para reconocer tu cuenta y evitar
-        duplicados.
+      login_privacy_email: Guardamos tu correo electrónico de Panamá Conecta, si nos
+        lo facilita, para contactarte. No guardamos tu nombre ni tu número de cédula.
+        También conservamos un código generado a partir de tu cédula para reconocer
+        tu cuenta y evitar duplicados.
       nickname: Mi nombre inventado
       nickname_help: Puedes usar la sugerencia o inventar otro nombre. Evita nombres
         reales, teléfonos y cualquier dato que te identifique.
@@ -35,6 +35,7 @@ es:
       staff: Acceso del personal
       unconfirmed:
         change: Usar otra dirección
+        change_wait: Espera unos minutos antes de volver a cambiar la dirección.
         changed: Si la dirección se puede usar, recibirás un correo con un enlace
           de confirmación en unos minutos.
         expired: Esta página ya no está disponible. Inicia sesión de nuevo con Panamá

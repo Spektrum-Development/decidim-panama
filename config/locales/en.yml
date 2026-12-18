@@ -14,9 +14,9 @@ en:
       login_privacy: We do not store your name, email or cédula number from Panamá
         Conecta. We keep only a code derived from your cédula to recognize your account
         and prevent duplicates.
-      login_privacy_email: We store your email from Panamá Conecta to contact you.
-        We do not store your name or cédula number. We also keep a code derived from
-        your cédula to recognize your account and prevent duplicates.
+      login_privacy_email: We store your email from Panamá Conecta, if it provides
+        one, to contact you. We do not store your name or cédula number. We also keep
+        a code derived from your cédula to recognize your account and prevent duplicates.
       nickname: My made-up name
       nickname_help: Keep the suggestion or make up your own. Avoid real names, phone
         numbers and anything that could identify you.
@@ -33,6 +33,7 @@ en:
       staff: Staff sign-in
       unconfirmed:
         change: Use a different address
+        change_wait: Please wait a few minutes before changing the address again.
         changed: If the address can be used, you will receive an email with a confirmation
           link in a few minutes.
         expired: This page has expired. Sign in with Panamá Conecta again.

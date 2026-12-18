@@ -258,6 +258,22 @@ RSpec.describe "Panamá Conecta access" do
       expect(participant.reload).to be_confirmed
     end
 
+    it "sends the confirmation email only after the transaction commits" do
+      in_transaction = []
+      record = lambda do |*, payload|
+        in_transaction << ActiveRecord::Base.connection.current_transaction.joinable? if payload[:job].is_a?(ActionMailer::MailDeliveryJob)
+      end
+      ActiveSupport::Notifications.subscribed(record, "perform.active_job") do
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+        travel 6.minutes
+        perform_enqueued_jobs { get callback }
+        travel 6.minutes
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: session["conecta_unconfirmed"]["form_token"] } }
+      end
+      expect(emails.last(3).map(&:to)).to eq([["robin@example.org"]] * 3)
+      expect(in_transaction).to eq([false] * 3)
+    end
+
     it "keeps the address when the previous one is confirmed while the form is sent" do
       allow(Dbc::ConectaAccess).to receive(:staff?).and_wrap_original do |method, user|
         participant.confirm
@@ -389,14 +405,14 @@ RSpec.describe "Panamá Conecta access" do
       ["wren@example.org", user.email].each do |email|
         change_address.call(email)
         expect(response).to redirect_to(check_page)
-        expect(flash[:alert]).to include("a moment ago")
+        expect(flash[:alert]).to include("before changing the address again")
       end
 
       travel 6.minutes
       change_address.call(user.email)
       expect(flash[:notice]).to include("If the address can be used")
       change_address.call("wren@example.org")
-      expect(flash[:alert]).to include("a moment ago")
+      expect(flash[:alert]).to include("before changing the address again")
 
       travel 6.minutes
       change_address.call("wren@example.org")
@@ -608,7 +624,7 @@ RSpec.describe "Panamá Conecta access" do
     it "creates a confirmed account with that email, sends no confirmation email and signs the participant in" do
       get "/en?tab=recent"
       get "/en/users/sign_in"
-      expect(Nokogiri::HTML(response.body).css(".callout").text).to include("We store your email from Panamá Conecta to contact you")
+      expect(Nokogiri::HTML(response.body).css(".callout").text).to include("We store your email from Panamá Conecta")
       get callback
       expect(response.body).to include("My made-up name", "We store your email from Panamá Conecta")
       expect(response.body).not_to include("user[email]", "bird@example.org")
