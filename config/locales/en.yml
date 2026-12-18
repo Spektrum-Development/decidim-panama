@@ -61,3 +61,18 @@ en:
     login:
       email_login_html: You can also sign in with email and password.
       sign_in_panama_conecta: Log with Panamá Conecta
+  layouts:
+    decidim:
+      data_consent:
+        details:
+          items:
+            dbc_lang:
+              description: Remembers the language you chose, for one year. Set only
+                when you choose a language.
+              expiration: 1 year
+              service: This website
+            dbc_signed_in:
+              description: Says only that you are signed in, so pages made for you
+                are never served from a stored copy. Removed when you sign out.
+              expiration: Until you sign out
+              service: This website
