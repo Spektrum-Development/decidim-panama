@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Dbc
-  # Sends the confirmation email again, at most once every five minutes.
+  # Sends the confirmation email again, at most once every five minutes and never to a blocked or deleted account.
   class ResendConectaConfirmation < Decidim::Command
     def initialize(user)
       @user = user
@@ -9,7 +9,7 @@ module Dbc
 
     def call
       sent = @user.with_lock do
-        next false if @user.confirmation_sent_at&.after?(5.minutes.ago)
+        next false if @user.blocked? || @user.deleted? || @user.confirmation_sent_at&.after?(5.minutes.ago)
 
         # With confirm_within a new token, so this date cannot extend the period of the previous link.
         @user.confirmation_token = nil if @user.class.confirm_within

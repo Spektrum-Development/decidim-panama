@@ -238,7 +238,7 @@ RSpec.describe "Panamá Conecta access" do
       old_cookies = cookies.to_hash
       perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
       expect(response).to redirect_to("/en/users/sign_in")
-      expect(flash[:notice]).to include("new email address")
+      expect(flash[:notice]).to include("If the address can be used")
       expect(participant.reload.email).to eq("robin@example.org")
       expect(emails.last.to).to eq(["robin@example.org"])
 
@@ -318,28 +318,91 @@ RSpec.describe "Panamá Conecta access" do
       expect(response.body).to include("a*@e******.org")
     end
 
-    it "gives one answer for every refused address and closes the page after three of them" do
-      old_cookies = cookies.to_hash
-      ["not-an-address", user.email].each do |email|
+    it "answers an address of another account like a free one, also to an older cookie" do
+      token = participant.confirmation_token
+      accounts = []
+      answers = [user.email, "robin@example.org"].map do |email|
+        travel 6.minutes
+        perform_enqueued_jobs { get callback }
+        old_cookies = cookies.to_hash
+        page_token = session["conecta_unconfirmed"]["form_token"]
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: page_token, user: { email: } } }
+        answer = [response.status, response.location, flash.to_hash, session["conecta_unconfirmed"]]
+        accounts << [participant.reload.email, participant.confirmation_token]
+        old_cookies.each { |name, value| cookies[name] = value }
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: page_token, user: { email: } } }
+        answer += [response.status, response.location, flash.to_hash]
+        follow_redirect!
+        answer
+      end
+      expect(answers.first).to eq(answers.last)
+      expect(answers.first[2]["notice"]).to include("If the address can be used")
+      expect(answers.first.last["alert"]).to include("Sign in with Panamá Conecta again")
+      expect(accounts.first).to eq(["bird@example.org", token])
+      expect(accounts.last.first).to eq("robin@example.org")
+      expect(user.reload.email).not_to eq("robin@example.org")
+      expect(emails.map(&:to)).to eq(([["bird@example.org"]] * 3) + [["robin@example.org"]])
+    end
+
+    it "answers like a free address when another account takes it at the same moment" do
+      token = participant.confirmation_token
+      user.skip_reconfirmation!
+      allow(Dbc::ConectaAccess).to receive(:staff?).and_wrap_original do |method, account|
+        allow(account).to receive(:valid?).and_wrap_original do |valid, *args|
+          valid.call(*args).tap { user.update!(email: "robin@example.org") if account.email == "robin@example.org" }
+        end
+        method.call(account)
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+      expect(response).to redirect_to("/en/users/sign_in")
+      expect(flash[:notice]).to include("If the address can be used")
+      expect(session["conecta_unconfirmed"]).to be_nil
+      expect([participant.reload.email, participant.confirmation_token]).to eq(["bird@example.org", token])
+      expect(emails.size).to eq(1)
+    end
+
+    it "refuses a badly formed address and ignores spaces around it" do
+      ["not-an-address", "robin@example.org\u200B", "bird@example.org\u200B", "robin@\u00A0example.org"].each do |email|
         perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: } } }
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include("We cannot use this address")
-        expect(response.body).not_to include("already been taken", "is invalid")
+        expect(response.body).not_to include("is invalid")
       end
-      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: user.email } } }
-      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
-
-      old_cookies.each { |name, value| cookies[name] = value }
-      get check_page
-      expect(response.body).not_to include("b***@e******.org")
-
-      get callback
-      follow_redirect!
-      expect(response.body).to include("b***@e******.org")
-      post "/en/users/confirmation", params: { form_token: session["conecta_unconfirmed"]["form_token"], user: { email: user.email } }
-      expect(response).to have_http_status(:unprocessable_content)
       expect(participant.reload.email).to eq("bird@example.org")
-      expect(emails.size).to eq(1)
+
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "\u00A0Bird@example.org\u00A0" } } }
+      expect(flash[:alert]).to include("a moment ago")
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org\u00A0" } } }
+      expect(participant.reload.email).to eq("robin@example.org")
+      expect(emails.size).to eq(2)
+    end
+
+    it "accepts one change of address every five minutes, for a taken address as for a free one" do
+      expect(participant).not_to be_confirmed
+      change_address = lambda do |email|
+        travel 1.second
+        perform_enqueued_jobs { get callback }
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: session["conecta_unconfirmed"]["form_token"], user: { email: } } }
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+      expect(participant.reload.email).to eq("robin@example.org")
+      ["wren@example.org", user.email].each do |email|
+        change_address.call(email)
+        expect(response).to redirect_to(check_page)
+        expect(flash[:alert]).to include("a moment ago")
+      end
+
+      travel 6.minutes
+      change_address.call(user.email)
+      expect(flash[:notice]).to include("If the address can be used")
+      change_address.call("wren@example.org")
+      expect(flash[:alert]).to include("a moment ago")
+
+      travel 6.minutes
+      change_address.call("wren@example.org")
+      expect(flash[:notice]).to include("If the address can be used")
+      expect(participant.reload.email).to eq("wren@example.org")
+      expect(emails.map(&:to).flatten).to eq(%w(bird@example.org robin@example.org robin@example.org robin@example.org wren@example.org))
     end
 
     it "treats the current address written in other capitals as the same address" do
@@ -497,6 +560,21 @@ RSpec.describe "Panamá Conecta access" do
         expect([response.location, flash.to_hash]).to eq(unknown_address)
       end
       expect(emails.size).to eq(2)
+    end
+
+    it "re-reads the account under the lock before sending from the ordinary form" do
+      reset!
+      host! organization.host
+      [-> { participant.update!(confirmation_sent_at: Time.current) }, -> { participant.update!(blocked: true) }].each do |other_request|
+        travel 6.minutes
+        allow(Dbc::ResendConectaConfirmation).to receive(:call).and_wrap_original do |method, account|
+          other_request.call
+          method.call(account)
+        end
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { user: { email: "bird@example.org" } } }
+        expect(flash[:notice]).to include("If your email address exists")
+      end
+      expect(emails.size).to eq(1)
     end
 
     it "treats an address that is not a form field like an empty one" do

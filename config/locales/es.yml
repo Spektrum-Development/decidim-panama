@@ -28,8 +28,8 @@ es:
       staff: Acceso del personal
       unconfirmed:
         change: Usar otra dirección
-        changed: Hemos enviado un correo electrónico para verificar tu nueva dirección
-          de correo electrónico. Abre el enlace para activar tu cuenta.
+        changed: Si la dirección se puede usar, recibirás un correo con un enlace de
+          confirmación en unos minutos.
         expired: Esta página ya no está disponible. Inicia sesión de nuevo con Panamá
           Conecta.
         other: Nueva dirección de correo

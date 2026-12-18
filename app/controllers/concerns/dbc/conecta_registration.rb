@@ -118,10 +118,10 @@ module Dbc
         next redirect_to(new_user_session_path, alert: t("dbc.conecta.unconfirmed.unavailable")) unless ConectaRegistration.unconfirmed_page_allowed?(user)
 
         ResendConectaConfirmation.call(user)
-        user.update!(extended_data: user.extended_data.merge(RETURN_KEY => destination).except("conecta_email_attempts"))
+        user.update!(extended_data: user.extended_data.merge(RETURN_KEY => destination))
         session["conecta_unconfirmed"] = {
           "user_id" => user.id,
-          "signed_in_at" => Time.current.to_i,
+          "signed_in_at" => Time.current.to_f,
           "confirmation_digest" => ConectaRegistration.confirmation_digest(user.confirmation_token),
           "form_token" => SecureRandom.hex(16)
         }
@@ -143,7 +143,7 @@ module Dbc
 
       def create
         params.delete(:user) unless params[:user].is_a?(ActionController::Parameters)
-        email = params.dig(:user, :email).to_s.strip.downcase
+        email = params.dig(:user, :email).to_s.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "").downcase
         user = conecta_unconfirmed_user
         unless user || params[:form_token]
           user = user_by_email(email)
@@ -202,10 +202,11 @@ module Dbc
       end
 
       def awaiting_conecta_confirmation?(user)
-        digest = session["conecta_unconfirmed"]["confirmation_digest"].to_s
+        pending = session["conecta_unconfirmed"]
+        digest = pending["confirmation_digest"].to_s
         digest.present? && ActiveSupport::SecurityUtils.secure_compare(ConectaRegistration.confirmation_digest(user.confirmation_token).to_s, digest) &&
           user.organization == current_organization && !user.confirmed? && ConectaRegistration.unconfirmed_page_allowed?(user) &&
-          user.extended_data["conecta_email_attempts"].to_i < 3
+          pending["signed_in_at"].to_f > user.extended_data["conecta_email_changed_at"].to_f
       end
 
       def resend_on_unconfirmed_page(user)
@@ -225,23 +226,18 @@ module Dbc
       def change_conecta_email(user, email)
         result = user.with_lock do
           next :expired unless awaiting_conecta_confirmation?(user)
+          next :refused if email.match?(/[[:space:]\p{Cc}\p{Cf}]/)
+          next :wait if user.extended_data["conecta_email_changed_at"].to_f > 5.minutes.ago.to_f
 
-          user.skip_reconfirmation!
-          # A new token, so the link sent to the previous address stops working.
-          if user.update(email:, unconfirmed_email: nil, confirmation_token: nil)
-            user.resend_confirmation_instructions
-            next :changed
-          end
-
-          user.restore_attributes
-          user.update!(extended_data: user.extended_data.merge("conecta_email_attempts" => user.extended_data["conecta_email_attempts"].to_i + 1))
-          awaiting_conecta_confirmation?(user) ? :refused : :expired
+          take_conecta_email(user, email)
         end
 
         case result
         when :changed
           session.delete("conecta_unconfirmed")
           redirect_to new_user_session_path, notice: t("dbc.conecta.unconfirmed.changed")
+        when :wait
+          redirect_to new_user_confirmation_path, alert: t("dbc.conecta.unconfirmed.wait")
         when :refused
           self.resource = resource_class.new(email:)
           resource.errors.add(:email, t("dbc.conecta.unconfirmed.refused"))
@@ -249,6 +245,26 @@ module Dbc
         else
           reject_expired_page
         end
+      end
+
+      # An address taken by another account gets the same answer as a free one.
+      def take_conecta_email(user, email)
+        if save_conecta_email(user, email)
+          user.resend_confirmation_instructions
+        else
+          user.restore_attributes
+          return :refused if user.errors.details[:email].any? { |detail| detail[:error] != :taken }
+        end
+        user.update!(extended_data: user.extended_data.merge("conecta_email_changed_at" => Time.current.to_f))
+        :changed
+      end
+
+      def save_conecta_email(user, email)
+        user.skip_reconfirmation!
+        # A new token, so the link sent to the previous address stops working.
+        user.transaction(requires_new: true) { user.update(email:, unconfirmed_email: nil, confirmation_token: nil) }
+      rescue ActiveRecord::RecordNotUnique
+        false
       end
 
       def render_unconfirmed_page(user, status = :ok)
