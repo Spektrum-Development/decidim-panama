@@ -3,13 +3,10 @@
 base_locale: en
 
 ignore_unused:
-  # Read by Decidim::Verifications::ApplicationHelper by handler name
   - "decidim.authorization_handlers.*.explanation"
 
 ignore_missing:
-  # Defined in config/locales/dbc.*.yml, which the default read pattern skips
   - dbc.optional_survey.*
-  # Provided by decidim-core / decidim-verifications
   - decidim.account.email_change.*
   - decidim.account.show.{available_locales_helper,change_password,update_account}
   - decidim.devise.omniauth_registrations.new.complete_profile
@@ -18,11 +15,9 @@ ignore_missing:
   - decidim.verifications.authorizations.create.{error,success}
   - layouts.decidim.user_menu.profile
   - locale.name
-  # Provided by devise / devise-i18n
   - devise.failure.invalid
   - devise.passwords.send_paranoid_instructions
   - devise.registrations.signed_up_but_unconfirmed
   - devise.sessions.new.log_in
   - devise.shared.links.{forgot_your_password,log_in_with_provider,sign_in_with_provider}
-  # Provided by ratonvirus (en/fi/sv), es lives in config/locales/es.yml
   - errors.messages.antivirus_*
