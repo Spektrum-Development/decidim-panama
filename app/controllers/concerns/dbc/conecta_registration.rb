@@ -48,6 +48,9 @@ module Dbc
 
       return redirect_to(new_user_session_path, alert: t("dbc.conecta.in_use")) if !identity && marker_in_use?(marker)
 
+      @conecta_email = conecta_email(identity)
+      return refuse_conecta_email if email_taken?(@conecta_email)
+
       setup = oauth_hash.present? && !identity
       build_conecta_form(setup)
       return render "dbc/conecta/setup" if setup
@@ -55,12 +58,38 @@ module Dbc
       register_with_conecta
     end
 
+    # Taken only from the provider response stored in the session at the callback, and only for a new account.
+    def conecta_email(identity)
+      verified_email if identity.nil? && PanamaConectaVerification.use_email?
+    end
+
+    def email_taken?(email)
+      email.present? && current_organization.users.where(email:).or(current_organization.users.where(unconfirmed_email: email)).exists?
+    end
+
+    def refuse_conecta_email
+      clear_pending_oauth_data!
+      redirect_to new_user_session_path, alert: t("dbc.conecta.email_in_use")
+    end
+
     def build_conecta_form(setup)
       attributes = form_params_from_pending_oauth
       attributes[:nickname] = suggested_nickname if setup
       attributes[:name] = attributes[:nickname].to_s
+      attributes[:email] = @conecta_email if @conecta_email
       @form = form(Decidim::OmniauthRegistrationForm).from_params(attributes)
       @form.name = @form.nickname = @form.normalized_nickname if @form.nickname.present?
+    end
+
+    # The session already holds what sign-up needs, so the provider response is not kept in the cache.
+    def store_pending_oauth_data!
+      data = super
+      Rails.cache.delete(raw_data_cache_key(pending_oauth_token)) if data[:provider] == "panama_conecta"
+      data
+    end
+
+    def restore_raw_data_from_cache
+      pending_oauth_data[:provider] == "panama_conecta" ? {} : super
     end
 
     def marker_in_use?(marker)
@@ -72,8 +101,17 @@ module Dbc
     end
 
     def register_with_conecta
-      Decidim::CreateOmniauthRegistration.call(@form, nil) do
-        on(:ok) { |user| finish_conecta_login(user) }
+      email = @conecta_email
+      Decidim::CreateOmniauthRegistration.call(@form, email) do
+        on(:ok) do |user|
+          # Core links an existing account with this email; undo that inside the organization lock's transaction.
+          if email && !user.previously_new_record?
+            refuse_conecta_email
+            raise ActiveRecord::Rollback
+          end
+
+          finish_conecta_login(user)
+        end
         on(:invalid) do
           @form.errors.add(:nickname, :blank) if @form.nickname.blank?
           render "dbc/conecta/setup", status: :unprocessable_content

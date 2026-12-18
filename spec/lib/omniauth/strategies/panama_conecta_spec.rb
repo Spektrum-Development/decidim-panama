@@ -160,6 +160,40 @@ module OmniAuth::Strategies
         expect(auth.credentials).to be_empty
         expect(auth.extra).to be_blank
       end
+
+      context "when the email from Panamá Conecta is used" do
+        before { allow(Dbc::PanamaConectaVerification).to receive(:use_email?).and_return(true) }
+
+        def callback_auth(profile)
+          connection = double("Faraday connection")
+          capture_post(connection, faraday_response({ "result" => { "data" => { "cedula" => "0-000-0000" }.merge(profile) } }, path: "/api/user/user-info"))
+          allow(strategy).to receive(:api_connection).and_return(connection)
+          set_request_env(strategy, "/users/auth/panama_conecta/callback?token=sample")
+          strategy.callback_phase
+          captured_auth.fetch(:auth)
+        end
+
+        it "exposes only the email besides the keyed marker" do
+          fixture = JSON.parse(File.read(File.expand_path("../../../../spec/fixtures/oauth_callback_result.json", __dir__)))
+          auth = callback_auth(fixture.dig("result", "data"))
+
+          expect(auth.uid).to eq(Dbc::PanamaConectaMarker.generate("0-000-0000"))
+          expect(auth.info.to_h).to eq("email" => "oauth.user@example.org")
+          expect(auth.credentials).to be_empty
+          expect(auth.extra).to be_blank
+        end
+
+        it "trims and downcases the email and falls back to the email field" do
+          expect(callback_auth("correo_electronico" => " \u00A0Bird@Example.ORG\t").info.email).to eq("bird@example.org")
+          expect(callback_auth("correo_electronico" => "", "email" => "Robin@example.org").info.email).to eq("robin@example.org")
+        end
+
+        it "treats an email it cannot use as missing" do
+          ["bird @example.org", "bird@example.org\u200B", "bird\u0000@example.org", "bird@\u00A0example.org", "not-an-address", "@", 42, nil].each do |email|
+            expect(callback_auth("correo_electronico" => email).info).to be_empty
+          end
+        end
+      end
     end
   end
 end

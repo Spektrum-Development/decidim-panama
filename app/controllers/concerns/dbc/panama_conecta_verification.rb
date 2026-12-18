@@ -18,6 +18,10 @@ module Dbc
       enabled?("CONECTA_VERIFICATION_ENABLED", "true")
     end
 
+    def self.use_email?
+      enabled?("CONECTA_USE_EMAIL")
+    end
+
     def self.retain_identity?
       enabled?("CONECTA_RETAIN_IDENTITY_ON_DELETE", "true")
     end
