@@ -15,7 +15,8 @@ es:
         para reconocer tu cuenta y evitar duplicados.
       login_privacy_email: Guardamos tu correo electrónico de Panamá Conecta para
         contactarte. No guardamos tu nombre ni tu número de cédula. También conservamos
-        un código generado a partir de tu cédula para reconocer tu cuenta y evitar duplicados.
+        un código generado a partir de tu cédula para reconocer tu cuenta y evitar
+        duplicados.
       nickname: Mi nombre inventado
       nickname_help: Puedes usar la sugerencia o inventar otro nombre. Evita nombres
         reales, teléfonos y cualquier dato que te identifique.
@@ -23,10 +24,8 @@ es:
         No guardamos tu nombre, número de cédula, correo ni otros datos de Panamá
         Conecta. Un nombre inventado te protege incluso si alguien logra entrar en
         nuestro sistema.
-      privacy_email: Guardamos tu correo de Panamá Conecta para contactarte y un identificador
-        codificado para evitar cuentas duplicadas. No guardamos tu nombre, número de
-        cédula ni otros datos. Un nombre inventado te protege incluso si alguien logra
-        entrar en nuestro sistema.
+      privacy_email: Guardamos tu correo de Panamá Conecta para contactarte. Puedes
+        cambiar tu correo o tu nombre en tu perfil después de crear la cuenta.
       prompt: Iniciar sesión con Panamá Conecta confirma que eres de nacionalidad
         panameña y ayuda a proteger el debate de influencias externas. Solo necesitas
         iniciar sesión para participar. Puedes leer toda la información sin tener
@@ -36,8 +35,8 @@ es:
       staff: Acceso del personal
       unconfirmed:
         change: Usar otra dirección
-        changed: Si la dirección se puede usar, recibirás un correo con un enlace de
-          confirmación en unos minutos.
+        changed: Si la dirección se puede usar, recibirás un correo con un enlace
+          de confirmación en unos minutos.
         expired: Esta página ya no está disponible. Inicia sesión de nuevo con Panamá
           Conecta.
         other: Nueva dirección de correo

@@ -23,10 +23,8 @@ en:
       privacy: We keep only a coded identifier to prevent duplicate accounts. We do
         not store your name, cédula number, email or other details from Panamá Conecta.
         A made-up name helps protect you even if someone breaks into our system.
-      privacy_email: We store your email from Panamá Conecta to contact you, and a
-        coded identifier to prevent duplicate accounts. We do not store your name,
-        cédula number or other details. A made-up name helps protect you even if someone
-        breaks into our system.
+      privacy_email: We store your email from Panamá Conecta to contact you. You can
+        change your email or name in your profile page after creating your account.
       prompt: Signing in with Panamá Conecta confirms you are Panamanian and helps
         protect the discussion from outside influence. Sign in only to participate.
         You can read everything without an account.
