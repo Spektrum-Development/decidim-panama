@@ -183,6 +183,7 @@ RSpec.describe "Panamá Conecta access" do
     let(:check_page) { "/en/users/confirmation/new" }
     let(:emails) { ActionMailer::Base.deliveries }
     let(:new_address) { { conecta: "1", user: { email: "robin@example.org" } } }
+    let(:form_token) { session["conecta_unconfirmed"]["form_token"] }
 
     before do
       get callback
@@ -207,31 +208,42 @@ RSpec.describe "Panamá Conecta access" do
     end
 
     it "resends the email on request, at most once every five minutes" do
-      perform_enqueued_jobs { post "/en/users/confirmation" }
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: form_token } }
       expect(response).to redirect_to(check_page)
       expect(flash[:alert]).to include("a moment ago")
       expect(emails.size).to eq(1)
 
       travel 6.minutes
-      perform_enqueued_jobs { post "/en/users/confirmation" }
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: form_token } }
       expect(flash[:notice]).to include("resent successfully")
-      perform_enqueued_jobs { post "/en/users/confirmation" }
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: form_token } }
       expect(flash[:alert]).to include("a moment ago")
       expect(emails.size).to eq(2)
       expect(emails.map { |email| email.body.encoded[/confirmation_token=[\w-]+/] }.uniq.size).to eq(1)
     end
 
+    it "does not resend when another request has just sent the email" do
+      travel 6.minutes
+      allow(Dbc::ConectaAccess).to receive(:staff?).and_wrap_original do |method, user|
+        participant.update!(confirmation_sent_at: Time.current)
+        method.call(user)
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: form_token } }
+      expect(flash[:alert]).to include("a moment ago")
+      expect(emails.size).to eq(1)
+    end
+
     it "lets the participant use a different address" do
       old_token = participant.confirmation_token
       old_cookies = cookies.to_hash
-      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: "1", user: { email: "robin@example.org" } } }
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: form_token, user: { email: "robin@example.org" } } }
       expect(response).to redirect_to("/en/users/sign_in")
       expect(flash[:notice]).to include("new email address")
       expect(participant.reload.email).to eq("robin@example.org")
       expect(emails.last.to).to eq(["robin@example.org"])
 
       old_cookies.each { |name, value| cookies[name] = value }
-      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: "1", user: { email: "wren@example.org" } } }
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: form_token, user: { email: "wren@example.org" } } }
       expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
       expect(participant.reload.email).to eq("robin@example.org")
 
@@ -246,6 +258,31 @@ RSpec.describe "Panamá Conecta access" do
       expect(participant.reload).to be_confirmed
     end
 
+    it "keeps the address when the previous one is confirmed while the form is sent" do
+      allow(Dbc::ConectaAccess).to receive(:staff?).and_wrap_original do |method, user|
+        participant.confirm
+        method.call(user)
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: form_token, user: { email: "robin@example.org" } } }
+      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+      expect(participant.reload.email).to eq("bird@example.org")
+      expect(emails.map(&:to)).not_to include(["robin@example.org"])
+    end
+
+    it "does not act on a form left open from an earlier sign-in" do
+      stale_form_token = form_token
+      other = create(:user, organization:, email: "owl@example.org")
+      create(:identity, user: other, organization:, provider: "panama_conecta", uid: "e" * 64)
+      OmniAuth.config.mock_auth[:panama_conecta] = OmniAuth::AuthHash.new(provider: "panama_conecta", uid: "e" * 64, info: {})
+      perform_enqueued_jobs { get callback }
+      expect(response).to redirect_to(check_page)
+
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: stale_form_token, user: { email: "robin@example.org" } } }
+      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+      expect(other.reload.email).to eq("owl@example.org")
+      expect(participant.reload.email).to eq("bird@example.org")
+    end
+
     it "hides a one-letter name too" do
       participant.skip_reconfirmation!
       participant.update!(email: "a@example.org")
@@ -255,7 +292,7 @@ RSpec.describe "Panamá Conecta access" do
 
     it "keeps the address when the new one is not valid or belongs to another account" do
       ["not-an-address", user.email].each do |email|
-        perform_enqueued_jobs { post "/en/users/confirmation", params: { user: { email: } } }
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { conecta: form_token, user: { email: } } }
         expect(response).to have_http_status(:unprocessable_content)
         expect(participant.reload.email).to eq("bird@example.org")
       end

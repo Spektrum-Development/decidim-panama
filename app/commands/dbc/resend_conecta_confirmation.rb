@@ -8,13 +8,16 @@ module Dbc
     end
 
     def call
-      return broadcast(:invalid) if @user.confirmation_sent_at&.after?(5.minutes.ago)
+      sent = @user.with_lock do
+        next false if @user.confirmation_sent_at&.after?(5.minutes.ago)
 
-      # Devise keeps the date of the first email and saves this one while sending.
-      @user.confirmation_sent_at = Time.current
-      @user.resend_confirmation_instructions
+        # Devise keeps the date of the first email and saves this one while sending.
+        @user.confirmation_sent_at = Time.current
+        @user.resend_confirmation_instructions
+        true
+      end
 
-      broadcast(:ok)
+      broadcast(sent ? :ok : :invalid)
     end
   end
 end

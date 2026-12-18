@@ -103,7 +103,12 @@ module Dbc
         destination = decidim.root_path unless destination.to_s.match?(%r{\A/(?!/)[^\\[:space:][:cntrl:]]*\z})
         ResendConectaConfirmation.call(user)
         user.update!(extended_data: user.extended_data.merge(RETURN_KEY => destination))
-        session["conecta_unconfirmed"] = { "id" => user.id, "at" => Time.current.to_i, "token" => user.confirmation_token }
+        session["conecta_unconfirmed"] = {
+          "user_id" => user.id,
+          "signed_in_at" => Time.current.to_i,
+          "confirmation_token" => user.confirmation_token,
+          "form_token" => SecureRandom.hex(16)
+        }
         redirect_to new_user_confirmation_path
       end
     end
@@ -123,7 +128,7 @@ module Dbc
       def create
         user = conecta_unconfirmed_user
         return super unless user || params[:conecta]
-        return redirect_to(new_user_session_path, alert: t("dbc.conecta.unconfirmed.expired")) unless user
+        return conecta_page_expired unless user && valid_form_token?
 
         email = params.dig(:user, :email).to_s.strip.downcase
         return change_conecta_email(user, email) if email.present? && email != user.email
@@ -137,19 +142,33 @@ module Dbc
 
       private
 
+      def conecta_page_expired
+        redirect_to new_user_session_path, alert: t("dbc.conecta.unconfirmed.expired")
+      end
+
+      def valid_form_token?
+        ActiveSupport::SecurityUtils.secure_compare(params[:conecta].to_s, session["conecta_unconfirmed"]["form_token"].to_s)
+      end
+
       def conecta_unconfirmed_user
         pending = session["conecta_unconfirmed"]
-        return unless pending.is_a?(Hash) && pending["at"].to_i + PanamaConectaVerification::SESSION_LIFETIME > Time.current.to_i
+        return unless pending.is_a?(Hash) && pending["signed_in_at"].to_i + PanamaConectaVerification::SESSION_LIFETIME > Time.current.to_i
 
-        user = current_organization.users.find_by(id: pending["id"], confirmation_token: pending["token"])
+        user = current_organization.users.find_by(id: pending["user_id"], confirmation_token: pending["confirmation_token"])
         user unless user.nil? || user.confirmed? || user.deleted? || user.blocked? || ConectaAccess.staff?(user)
       end
 
-      # One change per Panamá Conecta sign-in: the new token closes the page, so the form cannot send mail to any address on demand.
       def change_conecta_email(user, email)
-        user.skip_reconfirmation!
-        # A new token, so the link sent to the previous address stops working.
-        unless user.update(email:, unconfirmed_email: nil, confirmation_token: nil)
+        changed = user.with_lock do
+          next if user.confirmed? || user.confirmation_token != session["conecta_unconfirmed"]["confirmation_token"]
+
+          user.skip_reconfirmation!
+          # A new token, so the link sent to the previous address stops working.
+          user.update(email:, unconfirmed_email: nil, confirmation_token: nil)
+        end
+        return conecta_page_expired if changed.nil?
+
+        unless changed
           self.resource = user
           return render_conecta_unconfirmed(user, :unprocessable_content)
         end
@@ -162,6 +181,7 @@ module Dbc
         local, domain = user.email_in_database.split("@")
         name, tld = domain.to_s.split(/(?=\.[^.]*\z)/)
         @masked_email = "#{conecta_mask(local)}@#{conecta_mask(name)}#{tld}"
+        @form_token = session["conecta_unconfirmed"]["form_token"]
         render "dbc/conecta/unconfirmed", status:
       end
 
