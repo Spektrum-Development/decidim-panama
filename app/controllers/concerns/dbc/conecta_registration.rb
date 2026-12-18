@@ -122,15 +122,18 @@ module Dbc
         return super unless user
 
         self.resource = resource_class.new
-        render_conecta_unconfirmed(user)
+        render_unconfirmed_page(user)
       end
 
       def create
-        user = conecta_unconfirmed_user
-        return super unless user || params[:conecta]
-        return conecta_page_expired unless user && valid_form_token?
-
+        params.delete(:user) unless params[:user].is_a?(ActionController::Parameters)
         email = params.dig(:user, :email).to_s.strip.downcase
+        user = conecta_unconfirmed_user
+        unless user || params[:form_token]
+          user = user_by_email(email)
+          return user ? resend_with_limit(user) : super
+        end
+        return reject_expired_page unless user && valid_form_token?
         return change_conecta_email(user, email) if email.present? && email != user.email
 
         ResendConectaConfirmation.call(user) do
@@ -138,54 +141,89 @@ module Dbc
           on(:invalid) { redirect_to new_user_confirmation_path, alert: t("dbc.conecta.unconfirmed.wait") }
         end
       end
+
+      def show
+        token = params[:confirmation_token]
+        user = resource_class.find_first_by_auth_conditions(confirmation_token: token) if token.present?
+        return super unless user
+
+        # Devise looks the token up again under the lock, so a link replaced by an email change no longer confirms.
+        user.with_lock do
+          check_conecta_confirmation
+          super unless performed?
+        end
+      end
       # rubocop:enable Decidim/EnforcePermissionTo
 
       private
 
-      def conecta_page_expired
+      def reject_expired_page
         redirect_to new_user_session_path, alert: t("dbc.conecta.unconfirmed.expired")
       end
 
       def valid_form_token?
-        ActiveSupport::SecurityUtils.secure_compare(params[:conecta].to_s, session["conecta_unconfirmed"]["form_token"].to_s)
+        ActiveSupport::SecurityUtils.secure_compare(params[:form_token].to_s, session["conecta_unconfirmed"]["form_token"].to_s)
+      end
+
+      def user_by_email(email)
+        return if email.blank?
+
+        current_organization.users.find_by(unconfirmed_email: email) || current_organization.users.find_by(email:)
+      end
+
+      # Answers as Devise does for any address, whether or not an email was sent.
+      def resend_with_limit(user)
+        ResendConectaConfirmation.call(user)
+        self.resource = user
+        successfully_sent?(resource)
+        respond_with({}, location: after_resending_confirmation_instructions_path_for(resource_name))
       end
 
       def conecta_unconfirmed_user
+        session.delete("conecta_unconfirmed") if user_signed_in?
         pending = session["conecta_unconfirmed"]
         return unless pending.is_a?(Hash) && pending["signed_in_at"].to_i + PanamaConectaVerification::SESSION_LIFETIME > Time.current.to_i
 
-        user = current_organization.users.find_by(id: pending["user_id"], confirmation_token: pending["confirmation_token"])
-        user unless user.nil? || user.confirmed? || user.deleted? || user.blocked? || ConectaAccess.staff?(user)
+        user = current_organization.users.find_by(id: pending["user_id"])
+        user if user && awaiting_conecta_confirmation?(user)
+      end
+
+      def awaiting_conecta_confirmation?(user)
+        token = session["conecta_unconfirmed"]["confirmation_token"]
+        token.present? && user.confirmation_token == token && user.organization == current_organization &&
+          !(user.confirmed? || user.deleted? || user.blocked? || ConectaAccess.staff?(user))
       end
 
       def change_conecta_email(user, email)
         changed = user.with_lock do
-          next if user.confirmed? || user.confirmation_token != session["conecta_unconfirmed"]["confirmation_token"]
+          next unless awaiting_conecta_confirmation?(user)
 
           user.skip_reconfirmation!
           # A new token, so the link sent to the previous address stops working.
-          user.update(email:, unconfirmed_email: nil, confirmation_token: nil)
+          next false unless user.update(email:, unconfirmed_email: nil, confirmation_token: nil)
+
+          user.resend_confirmation_instructions
+          true
         end
-        return conecta_page_expired if changed.nil?
+        return reject_expired_page if changed.nil?
 
         unless changed
           self.resource = user
-          return render_conecta_unconfirmed(user, :unprocessable_content)
+          return render_unconfirmed_page(user, :unprocessable_content)
         end
 
-        user.resend_confirmation_instructions
         redirect_to new_user_session_path, notice: t("dbc.conecta.unconfirmed.changed")
       end
 
-      def render_conecta_unconfirmed(user, status = :ok)
+      def render_unconfirmed_page(user, status = :ok)
         local, domain = user.email_in_database.split("@")
         name, tld = domain.to_s.split(/(?=\.[^.]*\z)/)
-        @masked_email = "#{conecta_mask(local)}@#{conecta_mask(name)}#{tld}"
+        @masked_email = "#{mask_email_part(local)}@#{mask_email_part(name)}#{tld}"
         @form_token = session["conecta_unconfirmed"]["form_token"]
         render "dbc/conecta/unconfirmed", status:
       end
 
-      def conecta_mask(text)
+      def mask_email_part(text)
         text.to_s[0].to_s + ("*" * [text.to_s.size - 1, 1].max)
       end
 

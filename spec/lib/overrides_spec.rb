@@ -84,7 +84,8 @@ checksums = [
     files: {
       "/app/controllers/devise/confirmations_controller.rb" => "89c6298a28e7c59da445875a25adbd58",
       "/app/controllers/devise/registrations_controller.rb" => "924ad87143d833ce8047080a700a1dcc",
-      "/lib/devise/controllers/helpers.rb" => "7236ddc8e31c9ed9b0b3b3aef8a8c464"
+      "/lib/devise/controllers/helpers.rb" => "7236ddc8e31c9ed9b0b3b3aef8a8c464",
+      "/lib/devise/models/confirmable.rb" => "a0118a7f8de022c5905a4dae0ccd738f"
     }
   }
 ]

@@ -10,11 +10,11 @@
   </div>
 
   <div class="form__wrapper-block">
-    <%= button_to t("dbc.conecta.unconfirmed.resend"), confirmation_path(resource_name), params: { conecta: @form_token }, class: "button button__lg button__secondary" %>
+    <%= button_to t("dbc.conecta.unconfirmed.resend"), confirmation_path(resource_name), params: { form_token: @form_token }, class: "button button__lg button__secondary" %>
   </div>
 
   <%= decidim_form_for(resource, namespace: "confirmation", as: resource_name, url: confirmation_path(resource_name), html: { method: :post }) do |f| %>
-    <%= hidden_field_tag :conecta, @form_token, id: nil %>
+    <%= hidden_field_tag :form_token, @form_token, id: nil %>
 
     <div class="form__wrapper">
       <%= f.email_field :email, label: t("dbc.conecta.unconfirmed.other"), help_text: t("dbc.conecta.unconfirmed.other_help"), autocomplete: "email", required: true %>
