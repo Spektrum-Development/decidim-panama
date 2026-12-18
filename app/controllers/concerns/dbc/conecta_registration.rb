@@ -32,6 +32,14 @@ module Dbc
     end
     # rubocop:enable Decidim/EnforcePermissionTo
 
+    protected
+
+    # The saved language wins over the language of the page the participant returns to.
+    def after_sign_in_path_for(user)
+      path = super
+      available_locales.include?(user.locale) ? canonical_url(path, user.locale) : path
+    end
+
     private
 
     def prepare_conecta_registration(marker)
@@ -83,6 +91,8 @@ module Dbc
 
     def finish_conecta_login(user)
       clear_pending_oauth_data!
+      created = user.previously_new_record?
+      user.update(locale: current_locale) if user.locale.blank?
       if user.active_for_authentication? && user.confirmed?
         grant_panama_conecta_authorization(user, @form.uid, current_organization)
         sign_in_and_redirect user, event: :authentication, two_factor: (:bypassed if bypass_two_factor?)
@@ -91,7 +101,7 @@ module Dbc
       else
         destination = stored_location_for(:user)
         destination = decidim.root_path unless destination.to_s.match?(%r{\A/(?!/)[^\\[:space:][:cntrl:]]*\z})
-        user.resend_confirmation_instructions unless user.previously_new_record?
+        user.resend_confirmation_instructions unless created
         user.update!(extended_data: user.extended_data.merge(RETURN_KEY => destination))
         redirect_to destination, notice: t("devise.registrations.signed_up_but_unconfirmed")
       end
