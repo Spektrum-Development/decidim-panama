@@ -13,8 +13,9 @@ es:
       login_privacy: No guardamos tu nombre, correo electrónico ni número de cédula
         de Panamá Conecta. Solo conservamos un código generado a partir de tu cédula
         para reconocer tu cuenta y evitar duplicados.
-      login_privacy_email: Guardamos tu correo electrónico de Panamá Conecta, si nos
-        lo facilita, para contactarte. No guardamos tu nombre ni tu número de cédula.
+      login_privacy_email: Usamos tu correo electrónico de Panamá Conecta para crear tu cuenta. 
+        Una vez creada, puedes cambiar tu correo en tu perfil después de crear la cuenta. 
+        No guardamos tu nombre ni tu número de cédula.
         También conservamos un código generado a partir de tu cédula para reconocer
         tu cuenta y evitar duplicados.
       nickname: Mi nombre inventado
