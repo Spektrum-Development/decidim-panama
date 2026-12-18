@@ -318,13 +318,88 @@ RSpec.describe "Panamá Conecta access" do
       expect(response.body).to include("a*@e******.org")
     end
 
-    it "keeps the address when the new one is not valid or belongs to another account" do
+    it "gives one answer for every refused address and closes the page after three of them" do
+      old_cookies = cookies.to_hash
       ["not-an-address", user.email].each do |email|
         perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: } } }
         expect(response).to have_http_status(:unprocessable_content)
-        expect(participant.reload.email).to eq("bird@example.org")
+        expect(response.body).to include("We cannot use this address")
+        expect(response.body).not_to include("already been taken", "is invalid")
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: user.email } } }
+      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+
+      old_cookies.each { |name, value| cookies[name] = value }
+      get check_page
+      expect(response.body).not_to include("b***@e******.org")
+
+      get callback
+      follow_redirect!
+      expect(response.body).to include("b***@e******.org")
+      post "/en/users/confirmation", params: { form_token: session["conecta_unconfirmed"]["form_token"], user: { email: user.email } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(participant.reload.email).to eq("bird@example.org")
+      expect(emails.size).to eq(1)
+    end
+
+    it "treats the current address written in other capitals as the same address" do
+      participant.skip_reconfirmation!
+      participant.email = "Bird@example.org"
+      participant.save!(validate: false)
+      travel 6.minutes
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "bird@example.org" } } }
+      expect(flash[:notice]).to include("resent successfully")
+      expect(participant.reload.email).to eq("Bird@example.org")
+    end
+
+    it "keeps no confirmation token in the session and removes the page after a change or a confirmation" do
+      expect(session["conecta_unconfirmed"].to_s).not_to include(participant.confirmation_token)
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+      expect(session["conecta_unconfirmed"]).to be_nil
+
+      travel 6.minutes
+      perform_enqueued_jobs { get callback }
+      expect(session["conecta_unconfirmed"]).to be_present
+      get "/en/users/confirmation", params: { confirmation_token: participant.reload.confirmation_token }
+      expect(participant.reload).to be_confirmed
+      expect(session["conecta_unconfirmed"]).to be_nil
+    end
+
+    it "sends no email to an account that cannot open the page" do
+      travel 6.minutes
+      [{ blocked: true }, { blocked: false, admin: true }].each do |attributes|
+        participant.update!(attributes)
+        perform_enqueued_jobs { get callback }
+        expect(response).to redirect_to("/en/users/sign_in")
+        expect(flash[:alert]).to include("cannot be activated")
+        expect(session["conecta_unconfirmed"]).to be_nil
       end
       expect(emails.size).to eq(1)
+    end
+
+    context "and confirmation links expire" do
+      before { allow(Decidim::User).to receive(:confirm_within).and_return(3.days) }
+
+      it "sends a new link with every email" do
+        first_token = participant.confirmation_token
+        travel 6.minutes
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: } }
+        expect(flash[:notice]).to include("resent successfully")
+        get check_page
+        expect(response.body).to include("b***@e******.org")
+
+        travel 4.days
+        perform_enqueued_jobs { get callback }
+        expect(response).to redirect_to(check_page)
+        tokens = emails.map { |email| email.html_part.body.decoded[/confirmation_token=([\w-]+)/, 1] }
+        expect(tokens.uniq.size).to eq(3)
+        expect(tokens.first).to eq(first_token)
+
+        get "/en/users/confirmation", params: { confirmation_token: tokens.second }
+        expect(participant.reload).not_to be_confirmed
+        get "/en/users/confirmation", params: { confirmation_token: tokens.last }
+        expect(participant.reload).to be_confirmed
+      end
     end
 
     shared_examples "a closed page" do

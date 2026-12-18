@@ -11,7 +11,9 @@ module Dbc
       sent = @user.with_lock do
         next false if @user.confirmation_sent_at&.after?(5.minutes.ago)
 
-        # Devise keeps the date of the first email and saves this one while sending.
+        # With confirm_within a new token, so this date cannot extend the period of the previous link.
+        @user.confirmation_token = nil if @user.class.confirm_within
+        # Devise keeps the date of the first email when it reuses the token and saves this one while sending.
         @user.confirmation_sent_at = Time.current
         @user.resend_confirmation_instructions
         true

@@ -35,12 +35,15 @@ es:
         other: Nueva dirección de correo
         other_help: "¿La dirección es incorrecta? Escribe la correcta y te enviaremos
           el enlace allí."
+        refused: No podemos usar esta dirección. Revísala o prueba con otra.
         resend: Reenviar el correo
         resent: Correo de confirmación reenviado con éxito.
         sent: Se ha enviado un mensaje con un enlace de confirmación a %{email}. Abre
           el enlace para activar tu cuenta. Si no lo has recibido, revisa la carpeta
           de correo no deseado.
         title: Revisa tu correo
+        unavailable: Esta cuenta no se puede activar con Panamá Conecta. Ponte en
+          contacto con la organización.
         wait: El correo se ha enviado hace un momento. Espera unos minutos antes de
           solicitar otro.
       welcome: "¡Te damos la bienvenida! Has iniciado sesión con Panamá Conecta."

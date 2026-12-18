@@ -8,6 +8,14 @@ module Dbc
     COLORS = %w(azul verde turquesa violeta coral naranja celeste).freeze
     RETURN_KEY = "conecta_confirmation_path"
 
+    def self.confirmation_digest(token)
+      Devise.token_generator.digest(Decidim::User, :confirmation_token, token) if token.present?
+    end
+
+    def self.unconfirmed_page_allowed?(user)
+      !(user.deleted? || user.blocked? || ConectaAccess.staff?(user))
+    end
+
     # rubocop:disable Decidim/EnforcePermissionTo -- public authentication callback
     def create
       return super if session[PanamaConectaVerification::SESSION_KEY]
@@ -99,14 +107,22 @@ module Dbc
       elsif user.confirmed?
         redirect_to new_user_session_path, alert: t("devise.failure.#{user.inactive_message}")
       else
-        destination = stored_location_for(:user) || user.extended_data[RETURN_KEY]
-        destination = decidim.root_path unless destination.to_s.match?(%r{\A/(?!/)[^\\[:space:][:cntrl:]]*\z})
+        open_unconfirmed_page(user)
+      end
+    end
+
+    def open_unconfirmed_page(user)
+      destination = stored_location_for(:user) || user.extended_data[RETURN_KEY]
+      destination = decidim.root_path unless destination.to_s.match?(%r{\A/(?!/)[^\\[:space:][:cntrl:]]*\z})
+      user.with_lock do
+        next redirect_to(new_user_session_path, alert: t("dbc.conecta.unconfirmed.unavailable")) unless ConectaRegistration.unconfirmed_page_allowed?(user)
+
         ResendConectaConfirmation.call(user)
-        user.update!(extended_data: user.extended_data.merge(RETURN_KEY => destination))
+        user.update!(extended_data: user.extended_data.merge(RETURN_KEY => destination).except("conecta_email_attempts"))
         session["conecta_unconfirmed"] = {
           "user_id" => user.id,
           "signed_in_at" => Time.current.to_i,
-          "confirmation_token" => user.confirmation_token,
+          "confirmation_digest" => ConectaRegistration.confirmation_digest(user.confirmation_token),
           "form_token" => SecureRandom.hex(16)
         }
         redirect_to new_user_confirmation_path
@@ -134,12 +150,9 @@ module Dbc
           return user ? resend_with_limit(user) : super
         end
         return reject_expired_page unless user && valid_form_token?
-        return change_conecta_email(user, email) if email.present? && email != user.email
+        return change_conecta_email(user, email) if email.present? && email != user.email.downcase
 
-        ResendConectaConfirmation.call(user) do
-          on(:ok) { redirect_to new_user_confirmation_path, notice: t("dbc.conecta.unconfirmed.resent") }
-          on(:invalid) { redirect_to new_user_confirmation_path, alert: t("dbc.conecta.unconfirmed.wait") }
-        end
+        resend_on_unconfirmed_page(user)
       end
 
       def show
@@ -189,30 +202,53 @@ module Dbc
       end
 
       def awaiting_conecta_confirmation?(user)
-        token = session["conecta_unconfirmed"]["confirmation_token"]
-        token.present? && user.confirmation_token == token && user.organization == current_organization &&
-          !(user.confirmed? || user.deleted? || user.blocked? || ConectaAccess.staff?(user))
+        digest = session["conecta_unconfirmed"]["confirmation_digest"].to_s
+        digest.present? && ActiveSupport::SecurityUtils.secure_compare(ConectaRegistration.confirmation_digest(user.confirmation_token).to_s, digest) &&
+          user.organization == current_organization && !user.confirmed? && ConectaRegistration.unconfirmed_page_allowed?(user) &&
+          user.extended_data["conecta_email_attempts"].to_i < 3
+      end
+
+      def resend_on_unconfirmed_page(user)
+        user.with_lock do
+          next reject_expired_page unless awaiting_conecta_confirmation?(user)
+
+          ResendConectaConfirmation.call(user) do
+            on(:ok) do
+              session["conecta_unconfirmed"] = session["conecta_unconfirmed"].merge("confirmation_digest" => ConectaRegistration.confirmation_digest(user.confirmation_token))
+              redirect_to new_user_confirmation_path, notice: t("dbc.conecta.unconfirmed.resent")
+            end
+            on(:invalid) { redirect_to new_user_confirmation_path, alert: t("dbc.conecta.unconfirmed.wait") }
+          end
+        end
       end
 
       def change_conecta_email(user, email)
-        changed = user.with_lock do
-          next unless awaiting_conecta_confirmation?(user)
+        result = user.with_lock do
+          next :expired unless awaiting_conecta_confirmation?(user)
 
           user.skip_reconfirmation!
           # A new token, so the link sent to the previous address stops working.
-          next false unless user.update(email:, unconfirmed_email: nil, confirmation_token: nil)
+          if user.update(email:, unconfirmed_email: nil, confirmation_token: nil)
+            user.resend_confirmation_instructions
+            next :changed
+          end
 
-          user.resend_confirmation_instructions
-          true
-        end
-        return reject_expired_page if changed.nil?
-
-        unless changed
-          self.resource = user
-          return render_unconfirmed_page(user, :unprocessable_content)
+          user.restore_attributes
+          user.update!(extended_data: user.extended_data.merge("conecta_email_attempts" => user.extended_data["conecta_email_attempts"].to_i + 1))
+          awaiting_conecta_confirmation?(user) ? :refused : :expired
         end
 
-        redirect_to new_user_session_path, notice: t("dbc.conecta.unconfirmed.changed")
+        case result
+        when :changed
+          session.delete("conecta_unconfirmed")
+          redirect_to new_user_session_path, notice: t("dbc.conecta.unconfirmed.changed")
+        when :refused
+          self.resource = resource_class.new(email:)
+          resource.errors.add(:email, t("dbc.conecta.unconfirmed.refused"))
+          render_unconfirmed_page(user, :unprocessable_content)
+        else
+          reject_expired_page
+        end
       end
 
       def render_unconfirmed_page(user, status = :ok)
@@ -238,6 +274,7 @@ module Dbc
       end
 
       def after_confirmation_path_for(resource_name, resource)
+        session.delete("conecta_unconfirmed")
         return super unless resource.organization == current_organization
 
         path = resource.extended_data[RETURN_KEY]
