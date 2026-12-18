@@ -50,3 +50,16 @@ es:
       antivirus_virus_detected: contiene un virus
       antivirus_client_error: no se pudo procesar para el análisis antivirus
       antivirus_file_not_found: no se encontró para el análisis antivirus
+  layouts:
+    decidim:
+      data_consent:
+        details:
+          items:
+            dbc_lang:
+              description: Recuerda el idioma que usted eligió, durante un año. Solo se crea si usted elige un idioma.
+              expiration: 1 año
+              service: Esta página web
+            dbc_signed_in:
+              description: Indica solo que usted ha iniciado sesión, para que las páginas hechas para usted nunca se sirvan desde una copia guardada. Se elimina al cerrar la sesión.
+              expiration: Hasta que cierre la sesión
+              service: Esta página web
