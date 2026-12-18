@@ -8,17 +8,25 @@ en:
         again.
       email_help: Use any address you can access, preferably one that does not identify
         you. Confirm it to participate and get updates about your contributions.
+      email_in_use: We could not complete your sign-up. Please contact the organization.
       in_use: This cédula already verifies another account.
       invalid_confirmation: This confirmation link is invalid for this site.
       login_privacy: We do not store your name, email or cédula number from Panamá
         Conecta. We keep only a code derived from your cédula to recognize your account
         and prevent duplicates.
+      login_privacy_email: We use your email from Panamá Conecta in order to
+        create and account. Once your account is created, you can change your email
+        in your profile page. We do not store your name or cédula number. We also
+        keep a code derived from your cédula to recognize your account and prevent
+        duplicates.
       nickname: My made-up name
       nickname_help: Keep the suggestion or make up your own. Avoid real names, phone
         numbers and anything that could identify you.
       privacy: We keep only a coded identifier to prevent duplicate accounts. We do
         not store your name, cédula number, email or other details from Panamá Conecta.
         A made-up name helps protect you even if someone breaks into our system.
+      privacy_email: We store your email from Panamá Conecta to contact you. You can
+        change your email or name in your profile page after creating your account.
       prompt: Signing in with Panamá Conecta confirms you are Panamanian and helps
         protect the discussion from outside influence. Sign in only to participate.
         You can read everything without an account.
@@ -27,8 +35,9 @@ en:
       staff: Staff sign-in
       unconfirmed:
         change: Use a different address
-        changed: We have sent an email to verify your new email address. Please follow
-          the link to activate your account.
+        change_wait: Please wait a few minutes before changing the address again.
+        changed: If the address can be used, you will receive an email with a confirmation
+          link in a few minutes.
         expired: This page has expired. Sign in with Panamá Conecta again.
         other: New email address
         other_help: Is the address wrong? Type the right one and we will send the

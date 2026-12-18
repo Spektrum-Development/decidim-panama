@@ -216,8 +216,9 @@ You are good to go!
 
 The Panamá Conecta integration is configured when `CONECTA_CLIENT_ID`
 and `CONECTA_CLIENT_TOKEN` are set. For the Panamá deployment set
-`CONECTA_LOGIN_ONLY=true` and `CONECTA_VERIFICATION_ENABLED=false`. Enable the
-provider in the organization and include the Panamá Conecta authorization.
+`CONECTA_LOGIN_ONLY=true`, `CONECTA_VERIFICATION_ENABLED=false` and
+`CONECTA_USE_EMAIL=true`. Enable the provider in the organization and include
+the Panamá Conecta authorization.
 Staff with dashboard access can use the unlisted `/staff/sign_in` page.
 Keep password recovery and two-factor authentication available to staff.
 Boolean switches accept `true` and `false`.
@@ -233,6 +234,7 @@ sent to Panamá Conecta's `service-sso` endpoint and as the login `accessToken`.
 | `CONECTA_LOGIN_ENABLED` | No | false | Offer Panamá Conecta alongside other sign-in options. |
 | `CONECTA_LOGIN_ONLY` | No | false | Enable Panamá Conecta and restrict public registration and login to it. |
 | `CONECTA_VERIFICATION_ENABLED` | No | true | Allow separate verification from an existing account. Automatic verification on Conecta sign-in remains available. |
+| `CONECTA_USE_EMAIL` | No | false | Create new accounts with the email from Panamá Conecta, confirmed at once. Without it, or without an email from the provider, participants enter and confirm their own. |
 | `CONECTA_RETAIN_IDENTITY_ON_DELETE` | No | true | Retain the identity HMAC on deletion to prevent re-registration in this organization. Changes apply to future deletions. |
 | `CONECTA_CLIENT_DOMAIN` | No | Current request host | Optional registered Decidim domain; used as OmniAuth's public host and the API request's `Referer`. |
 | `CONECTA_SITE` | No | `https://qapanamaconecta.aig.gob.pa` | Panamá Conecta login site; also sent as the `Origin` header to its API. |
@@ -268,13 +270,18 @@ that token exactly as it appears in the raw query string (including `+`), then
 posts it as a Bearer token to `/api/user/user-info`. Decidim immediately turns
 the returned cédula into a keyed HMAC marker using a key derived from its
 existing `SECRET_KEY_BASE`. Keep that secret stable. The marker is the only
-provider data passed to OmniAuth. It serves as the identity UID, verification
-marker and authorization identifier. Missing cédulas fail sign-in. Configure
-proxies and monitoring to omit query strings on callback requests.
+provider data passed to OmniAuth, plus the email (`correo_electronico`, or
+`email`) when `CONECTA_USE_EMAIL` is enabled. The marker serves as the identity
+UID, verification marker and authorization identifier. Missing cédulas fail
+sign-in. Configure proxies and monitoring to omit query strings on callback
+requests.
 
 Participants choose a nickname and enter their own email. Until they confirm it,
 signing in shows a "Check your email" page. Confirmation signs them in and returns
-them to their original page. Standalone verification checks the marker without
+them to their original page. With `CONECTA_USE_EMAIL` enabled and a valid email
+from Panamá Conecta, they choose only a nickname and are signed in at once. If
+that email already belongs to an account in the organization, they are asked to
+contact the organization. Standalone verification checks the marker without
 adding a login identity.
 
 **Callback CSRF limitation:** Panamá Conecta does not currently return the

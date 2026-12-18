@@ -28,7 +28,7 @@ module OmniAuth
       option :user_info_path, "/api/user/user-info"
 
       uid { verification_marker }
-      info { {} }
+      info { conecta_email ? { email: conecta_email } : {} }
 
       def request_phase
         return fail!(:missing_client_token) if options.client_token.to_s.empty?
@@ -88,6 +88,7 @@ module OmniAuth
         @verification_marker = Dbc::PanamaConectaMarker.generate(profile["cedula"].presence || profile["identification"])
         return fail!(:invalid_credentials) unless verification_marker
 
+        @conecta_email = email_from(profile)
         env["omniauth.auth"] = auth_hash
         call_app!
       rescue Faraday::Error, JSON::ParserError, KeyError
@@ -122,7 +123,17 @@ module OmniAuth
         @api_connection ||= Faraday.new(url: options.api_site)
       end
 
-      attr_reader :verification_marker
+      attr_reader :verification_marker, :conecta_email
+
+      def email_from(profile)
+        return unless Dbc::PanamaConectaVerification.use_email?
+
+        value = profile["correo_electronico"].presence || profile["email"]
+        return unless value.is_a?(String)
+
+        email = value.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "").downcase
+        email if email.match?(Devise.email_regexp) && !email.match?(/[[:space:][:cntrl:]\p{Cf}]/)
+      end
 
       def configured_client_domain
         options.client_domain.presence || request.base_url

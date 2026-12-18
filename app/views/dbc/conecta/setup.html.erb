@@ -5,7 +5,7 @@
 
   <div class="text-lg text-gray-2">
     <p>
-      <%= t("dbc.conecta.privacy") %>
+      <%= @conecta_email ? t("dbc.conecta.privacy_email") : t("dbc.conecta.privacy") %>
     </p>
   </div>
 
@@ -17,7 +17,7 @@
 
     <div class="form__wrapper">
       <%= f.text_field :nickname, label: t("dbc.conecta.nickname"), help_text: t("dbc.conecta.nickname_help"), autocomplete: "off", required: true, maxlength: 20, data: { controller: "character-counter" } %>
-      <%= f.email_field :email, help_text: t("dbc.conecta.email_help"), autocomplete: "off", required: true %>
+      <%= f.email_field :email, help_text: t("dbc.conecta.email_help"), autocomplete: "off", required: true unless @conecta_email %>
 
       <%= render partial: "decidim/devise/shared/tos_fields", locals: { form: f, user: :user } %>
 
