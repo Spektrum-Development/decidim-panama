@@ -732,7 +732,7 @@ RSpec.describe "Panamá Conecta access" do
     end
 
     it "rolls everything back when a staff account takes the email at the same moment" do
-      accepted_tos_version = staff.accepted_tos_version
+      accepted_tos_version = staff.reload.accepted_tos_version
       get callback
       allow(Decidim::CreateOmniauthRegistration).to receive(:call).and_wrap_original do |method, *args, &block|
         staff.skip_reconfirmation!
