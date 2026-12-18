@@ -322,6 +322,54 @@ RSpec.describe "Panamá Conecta access" do
     end
   end
 
+  context "when the participant chose a language" do
+    let(:organization) { create(:organization, available_locales: %w(en es), default_locale: "es", available_authorizations: ["panama_conecta_handler"]) }
+    let(:page_language) { Nokogiri::HTML(response.body).at_css("html")["lang"] }
+
+    # Panamá Conecta returns to the callback without the language.
+    def return_from_conecta(locale)
+      post "/users/auth/panama_conecta", params: { locale: }
+      get callback
+    end
+
+    it "keeps it for a new participant and their emails" do
+      return_from_conecta("en")
+      expect(page_language).to eq("en")
+      form = Nokogiri::HTML(response.body).at_css("#omniauth-register-form")
+      token = form.at_css("[name='user[pending_oauth_token]']")["value"]
+      perform_enqueued_jobs { post form["action"], params: { user: { pending_oauth_token: token, nickname: "green_bird", email: "bird@example.org", tos_agreement: "1" } } }
+
+      expect(response).to redirect_to("/en/users/confirmation/new")
+      expect(organization.users.find_by!(email: "bird@example.org").locale).to eq("en")
+      expect(ActionMailer::Base.deliveries.map(&:subject)).to eq(["Confirmation instructions"])
+    end
+
+    it "keeps and saves it for a returning participant without a saved language" do
+      user.update!(locale: nil)
+      create(:identity, user:, organization:, provider: "panama_conecta", uid: marker)
+      return_from_conecta("en")
+
+      expect(response).to redirect_to("/en")
+      expect(user.reload.locale).to eq("en")
+    end
+
+    it "uses the saved language of a returning participant" do
+      user.update!(locale: "es")
+      create(:identity, user:, organization:, provider: "panama_conecta", uid: marker)
+      get "/en?tab=recent"
+      return_from_conecta("en")
+
+      expect(response).to redirect_to("/es?tab=recent")
+      expect(user.reload.locale).to eq("es")
+    end
+
+    it "ignores a language the organization does not have" do
+      return_from_conecta("fr")
+
+      expect(page_language).to eq("es")
+    end
+  end
+
   it "can disable standalone verification independently" do
     allow(Dbc::PanamaConectaVerification).to receive(:standalone?).and_return(false)
     sign_in user
