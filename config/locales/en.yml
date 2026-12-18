@@ -25,6 +25,25 @@ en:
       retention: Deletion is permanent. We keep a coded identifier so you cannot register
         again with the same cédula.
       staff: Staff sign-in
+      unconfirmed:
+        change: Use a different address
+        changed: We have sent an email to verify your new email address. Please follow
+          the link to activate your account.
+        expired: This page has expired. Sign in with Panamá Conecta again.
+        other: New email address
+        other_help: Is the address wrong? Type the right one and we will send the
+          link there.
+        refused: We cannot use this address. Check it or try another one.
+        resend: Resend the email
+        resent: Confirmation email resent successfully.
+        sent: A message with a confirmation link has been sent to %{email}. Please
+          follow the link to activate your account. If you have not received it, check
+          your spam folder.
+        title: Check your email
+        unavailable: This account cannot be activated with Panamá Conecta. Please
+          contact the organization.
+        wait: The email was sent a moment ago. Please wait a few minutes before requesting
+          another one.
       welcome: Welcome! You signed in successfully with Panamá Conecta.
     email:
       footer:

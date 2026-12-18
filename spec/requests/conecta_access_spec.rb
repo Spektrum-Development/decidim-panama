@@ -76,10 +76,12 @@ RSpec.describe "Panamá Conecta access" do
     expect(response.body).to include("My made-up name")
     token = Nokogiri::HTML(response.body).at_css("[name='user[pending_oauth_token]']")["value"]
     post "/en/omniauth_registrations", params: { user: { pending_oauth_token: token, nickname: "green_bird", name: "Ignored", email: "bird@example.org", tos_agreement: "1" } }
-    expect(response).to redirect_to(path)
+    expect(response).to redirect_to("/en/users/confirmation/new")
     participant = organization.users.find_by!(email: "bird@example.org")
     expect(participant.name).to eq(participant.nickname)
     expect(participant).not_to be_confirmed
+    get callback
+    expect(response).to redirect_to("/en/users/confirmation/new")
     reset!
     host! organization.host
     get "/en/users/confirmation", params: { confirmation_token: participant.confirmation_token }
@@ -176,6 +178,341 @@ RSpec.describe "Panamá Conecta access" do
     expect(user.reload.reset_password_token).to be_present
   end
 
+  context "when the participant has not confirmed their email" do
+    let(:participant) { organization.users.find_by!(email: "bird@example.org") }
+    let(:check_page) { "/en/users/confirmation/new" }
+    let(:emails) { ActionMailer::Base.deliveries }
+    let(:new_address) { { form_token: "1", user: { email: "robin@example.org" } } }
+    let(:form_token) { session["conecta_unconfirmed"]["form_token"] }
+
+    before do
+      get callback
+      token = Nokogiri::HTML(response.body).at_css("[name='user[pending_oauth_token]']")["value"]
+      perform_enqueued_jobs { post "/en/omniauth_registrations", params: { user: { pending_oauth_token: token, nickname: "green_bird", email: "bird@example.org", tos_agreement: "1" } } }
+    end
+
+    it "shows where the email went on the first sign-in and on later ones" do
+      expect(response).to redirect_to(check_page)
+      follow_redirect!
+      expect(response.body).to include("Check your email", "b***@e******.org")
+      expect(response.body).not_to include("bird@example.org")
+
+      perform_enqueued_jobs { get callback }
+      expect(response).to redirect_to(check_page)
+      expect(session["warden.user.user.key"]).to be_nil
+      expect(emails.size).to eq(1)
+
+      travel 6.minutes
+      2.times { perform_enqueued_jobs { get callback } }
+      expect(emails.size).to eq(2)
+    end
+
+    it "resends the email on request, at most once every five minutes" do
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: } }
+      expect(response).to redirect_to(check_page)
+      expect(flash[:alert]).to include("a moment ago")
+      expect(emails.size).to eq(1)
+
+      travel 6.minutes
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: } }
+      expect(flash[:notice]).to include("resent successfully")
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: } }
+      expect(flash[:alert]).to include("a moment ago")
+      expect(emails.size).to eq(2)
+      expect(emails.map { |email| email.body.encoded[/confirmation_token=[\w-]+/] }.uniq.size).to eq(1)
+    end
+
+    it "does not resend when another request has just sent the email" do
+      travel 6.minutes
+      allow(Dbc::ConectaAccess).to receive(:staff?).and_wrap_original do |method, user|
+        participant.update!(confirmation_sent_at: Time.current)
+        method.call(user)
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: } }
+      expect(flash[:alert]).to include("a moment ago")
+      expect(emails.size).to eq(1)
+    end
+
+    it "lets the participant use a different address" do
+      old_token = participant.confirmation_token
+      old_cookies = cookies.to_hash
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+      expect(response).to redirect_to("/en/users/sign_in")
+      expect(flash[:notice]).to include("new email address")
+      expect(participant.reload.email).to eq("robin@example.org")
+      expect(emails.last.to).to eq(["robin@example.org"])
+
+      old_cookies.each { |name, value| cookies[name] = value }
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "wren@example.org" } } }
+      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+      expect(participant.reload.email).to eq("robin@example.org")
+
+      perform_enqueued_jobs { get callback }
+      follow_redirect!
+      expect(response.body).to include("r****@e******.org")
+      expect(emails.size).to eq(2)
+
+      get "/en/users/confirmation", params: { confirmation_token: old_token }
+      expect(participant.reload).not_to be_confirmed
+      get "/en/users/confirmation", params: { confirmation_token: participant.confirmation_token }
+      expect(participant.reload).to be_confirmed
+    end
+
+    it "keeps the address when the previous one is confirmed while the form is sent" do
+      allow(Dbc::ConectaAccess).to receive(:staff?).and_wrap_original do |method, user|
+        participant.confirm
+        method.call(user)
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+      expect(participant.reload.email).to eq("bird@example.org")
+      expect(emails.map(&:to)).not_to include(["robin@example.org"])
+    end
+
+    it "keeps the address when the account is blocked while the form is sent" do
+      allow(Dbc::ConectaAccess).to receive(:staff?).and_wrap_original do |method, user|
+        participant.update!(blocked: true)
+        method.call(user)
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+      expect(participant.reload.email).to eq("bird@example.org")
+      expect(emails.map(&:to)).not_to include(["robin@example.org"])
+    end
+
+    it "does not confirm a new address with the link sent to the previous one while the form is sent" do
+      old_token = participant.confirmation_token
+      allow(Decidim::User).to receive(:find_first_by_auth_conditions).and_wrap_original do |method, conditions|
+        found = method.call(conditions)
+        unless participant.email == "robin@example.org"
+          participant.skip_reconfirmation!
+          participant.update!(email: "robin@example.org", confirmation_token: nil)
+        end
+        found
+      end
+      get "/en/users/confirmation", params: { confirmation_token: old_token }
+      expect(response).to redirect_to("/en/users/sign_in")
+      expect(flash[:alert]).to include("confirmation link is invalid")
+      expect(participant.reload).not_to be_confirmed
+      expect(session["warden.user.user.key"]).to be_nil
+    end
+
+    it "does not act on a form left open from an earlier sign-in" do
+      stale_form_token = form_token
+      other = create(:user, organization:, email: "owl@example.org")
+      create(:identity, user: other, organization:, provider: "panama_conecta", uid: "e" * 64)
+      OmniAuth.config.mock_auth[:panama_conecta] = OmniAuth::AuthHash.new(provider: "panama_conecta", uid: "e" * 64, info: {})
+      perform_enqueued_jobs { get callback }
+      expect(response).to redirect_to(check_page)
+
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: stale_form_token, user: { email: "robin@example.org" } } }
+      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+      expect(other.reload.email).to eq("owl@example.org")
+      expect(participant.reload.email).to eq("bird@example.org")
+    end
+
+    it "hides a one-letter name too" do
+      participant.skip_reconfirmation!
+      participant.update!(email: "a@example.org")
+      get check_page
+      expect(response.body).to include("a*@e******.org")
+    end
+
+    it "gives one answer for every refused address and closes the page after three of them" do
+      old_cookies = cookies.to_hash
+      ["not-an-address", user.email].each do |email|
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: } } }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("We cannot use this address")
+        expect(response.body).not_to include("already been taken", "is invalid")
+      end
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: user.email } } }
+      expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+
+      old_cookies.each { |name, value| cookies[name] = value }
+      get check_page
+      expect(response.body).not_to include("b***@e******.org")
+
+      get callback
+      follow_redirect!
+      expect(response.body).to include("b***@e******.org")
+      post "/en/users/confirmation", params: { form_token: session["conecta_unconfirmed"]["form_token"], user: { email: user.email } }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(participant.reload.email).to eq("bird@example.org")
+      expect(emails.size).to eq(1)
+    end
+
+    it "treats the current address written in other capitals as the same address" do
+      participant.skip_reconfirmation!
+      participant.email = "Bird@example.org"
+      participant.save!(validate: false)
+      travel 6.minutes
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "bird@example.org" } } }
+      expect(flash[:notice]).to include("resent successfully")
+      expect(participant.reload.email).to eq("Bird@example.org")
+    end
+
+    it "keeps no confirmation token in the session and removes the page after a change or a confirmation" do
+      expect(session["conecta_unconfirmed"].to_s).not_to include(participant.confirmation_token)
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: { email: "robin@example.org" } } }
+      expect(session["conecta_unconfirmed"]).to be_nil
+
+      travel 6.minutes
+      perform_enqueued_jobs { get callback }
+      expect(session["conecta_unconfirmed"]).to be_present
+      get "/en/users/confirmation", params: { confirmation_token: participant.reload.confirmation_token }
+      expect(participant.reload).to be_confirmed
+      expect(session["conecta_unconfirmed"]).to be_nil
+    end
+
+    it "sends no email to an account that cannot open the page" do
+      travel 6.minutes
+      [{ blocked: true }, { blocked: false, admin: true }].each do |attributes|
+        participant.update!(attributes)
+        perform_enqueued_jobs { get callback }
+        expect(response).to redirect_to("/en/users/sign_in")
+        expect(flash[:alert]).to include("cannot be activated")
+        expect(session["conecta_unconfirmed"]).to be_nil
+      end
+      expect(emails.size).to eq(1)
+    end
+
+    context "and confirmation links expire" do
+      before { allow(Decidim::User).to receive(:confirm_within).and_return(3.days) }
+
+      it "sends a new link with every email" do
+        first_token = participant.confirmation_token
+        travel 6.minutes
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token: } }
+        expect(flash[:notice]).to include("resent successfully")
+        get check_page
+        expect(response.body).to include("b***@e******.org")
+
+        travel 4.days
+        perform_enqueued_jobs { get callback }
+        expect(response).to redirect_to(check_page)
+        tokens = emails.map { |email| email.html_part.body.decoded[/confirmation_token=([\w-]+)/, 1] }
+        expect(tokens.uniq.size).to eq(3)
+        expect(tokens.first).to eq(first_token)
+
+        get "/en/users/confirmation", params: { confirmation_token: tokens.second }
+        expect(participant.reload).not_to be_confirmed
+        get "/en/users/confirmation", params: { confirmation_token: tokens.last }
+        expect(participant.reload).to be_confirmed
+      end
+    end
+
+    shared_examples "a closed page" do
+      it "shows the ordinary page and keeps the address" do
+        get check_page
+        expect(response.body).to include("Resend confirmation instructions")
+        expect(response.body).not_to include("b***@e******.org")
+
+        perform_enqueued_jobs { post "/en/users/confirmation", params: new_address }
+        expect(response).to redirect_to("/en/users/sign_in")
+        expect(flash[:alert]).to include("Sign in with Panamá Conecta again")
+        expect(participant.reload.email).to eq("bird@example.org")
+        expect(emails.size).to eq(1)
+      end
+    end
+
+    context "and the page is opened in another browser" do
+      before do
+        reset!
+        host! organization.host
+      end
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and fifteen minutes have passed since the sign-in" do
+      before { travel 16.minutes }
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and the account belongs to staff" do
+      before { participant.update!(admin: true) }
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and the account is blocked" do
+      before { participant.update!(blocked: true) }
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and the account is in another organization" do
+      before { participant.update!(organization: create(:organization)) }
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and someone else signs in from the same browser" do
+      before do
+        other = create(:user, :confirmed, organization:)
+        create(:identity, user: other, organization:, provider: "panama_conecta", uid: "e" * 64)
+        OmniAuth.config.mock_auth[:panama_conecta] = OmniAuth::AuthHash.new(provider: "panama_conecta", uid: "e" * 64, info: {})
+        get callback
+        expect(session["warden.user.user.key"]).to be_present
+      end
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and a staff member signs in with a password from the same browser" do
+      before do
+        user.update!(admin: true)
+        post "/staff/sign_in", params: { user: { email: user.email, password: } }
+        expect(session["warden.user.user.key"]).to be_present
+      end
+
+      it_behaves_like "a closed page"
+    end
+
+    context "and a system administrator signs in from the same browser" do
+      before do
+        admin = Decidim::System::Admin.create!(email: "system@example.org", password:, password_confirmation: password)
+        post "/system/admins/sign_in", params: { admin: { email: admin.email, password: } }
+        expect(session["warden.user.admin.key"]).to be_present
+      end
+
+      it_behaves_like "a closed page"
+    end
+
+    it "sends the email from the ordinary form at most once every five minutes, with the same answer as for any address" do
+      reset!
+      host! organization.host
+      post "/en/users/confirmation", params: { user: { email: "nobody@example.org" } }
+      unknown_address = [response.location, flash.to_hash]
+
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { user: { email: " Bird@example.org" } } }
+      expect([response.location, flash.to_hash]).to eq(unknown_address)
+      expect(emails.size).to eq(1)
+
+      travel 6.minutes
+      2.times do
+        perform_enqueued_jobs { post "/en/users/confirmation", params: { user: { email: "bird@example.org" } } }
+        expect([response.location, flash.to_hash]).to eq(unknown_address)
+      end
+      expect(emails.size).to eq(2)
+    end
+
+    it "treats an address that is not a form field like an empty one" do
+      perform_enqueued_jobs { post "/en/users/confirmation", params: { form_token:, user: "x" } }
+      expect(flash[:alert]).to include("a moment ago")
+      expect(participant.reload.email).to eq("bird@example.org")
+
+      reset!
+      host! organization.host
+      post "/en/users/confirmation", params: { user: { email: "" } }
+      empty_address = [response.location, flash.to_hash]
+      post "/en/users/confirmation", params: { user: "x" }
+      expect([response.location, flash.to_hash]).to eq(empty_address)
+    end
+  end
+
   context "when the participant chose a language" do
     let(:organization) { create(:organization, available_locales: %w(en es), default_locale: "es", available_authorizations: ["panama_conecta_handler"]) }
     let(:page_language) { Nokogiri::HTML(response.body).at_css("html")["lang"] }
@@ -193,7 +530,7 @@ RSpec.describe "Panamá Conecta access" do
       token = form.at_css("[name='user[pending_oauth_token]']")["value"]
       perform_enqueued_jobs { post form["action"], params: { user: { pending_oauth_token: token, nickname: "green_bird", email: "bird@example.org", tos_agreement: "1" } } }
 
-      expect(response).to redirect_to("/en")
+      expect(response).to redirect_to("/en/users/confirmation/new")
       expect(organization.users.find_by!(email: "bird@example.org").locale).to eq("en")
       expect(ActionMailer::Base.deliveries.map(&:subject)).to eq(["Confirmation instructions"])
     end

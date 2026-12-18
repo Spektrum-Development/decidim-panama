@@ -63,3 +63,8 @@ Rails.application.config.to_prepare do
   Decidim::Devise::OmniauthRegistrationsController.prepend(Dbc::ConectaRegistration)
   Decidim::Devise::ConfirmationsController.prepend(Dbc::ConectaRegistration::Confirmation)
 end
+
+# A sign-in by anyone closes the "Check your email" page left open in the same browser.
+Warden::Manager.after_set_user except: :fetch do |_user, warden, _options|
+  warden.request.session.delete("conecta_unconfirmed")
+end
