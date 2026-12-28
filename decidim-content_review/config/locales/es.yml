@@ -20,6 +20,8 @@ es:
           declined:
             notification_title: Gracias por tu interés en %{meeting_title}. Lamentablemente, en esta ocasión no podemos ofrecerte una plaza.
     content_review:
+      missing_answer: Escriba una respuesta en %{locale_name} antes de publicar.
+      incomplete_answers: No se publicó ninguna respuesta. Complete las respuestas seleccionadas en todos los idiomas obligatorios primero.
       meeting_registration:
         registration_confirmed: Tu plaza en esta reunión está confirmada.
         registration_declined: Gracias por tu interés en esta reunión. Lamentablemente, en esta ocasión no podemos ofrecerte una plaza.
