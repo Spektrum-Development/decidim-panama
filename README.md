@@ -25,6 +25,35 @@ default publication behavior without extra translation checks. If a nonempty
 list matches none of the organization's languages, all enabled languages are
 required. Drafts can still be saved with incomplete translations.
 
+In **Content Review → Proposals**, organization administrators can filter
+by kind, read each submission inline and publish selected opinions and
+personal experiences with the component's **Reviewed** answer. **Send to
+fact-checking** adds the **Factual claim** kind, keeps the original tags
+and leaves the submission private. The component's **Preview** action opens
+the admin detail page for held proposals.
+
+The dashboard matches existing taxonomies by exact English name within each
+organization. You can create these in Decidim or use Spektrum's setup script.
+The following optional environment variables show the defaults. Blank values
+also use the defaults.
+
+```sh
+CONTENT_REVIEW_KIND_TAXONOMY="Kind of submission"
+CONTENT_REVIEW_FACT_CHECK_TAXONOMY="Factual claim"
+CONTENT_REVIEW_QUICK_TAXONOMIES="Opinion,Personal experience"
+```
+
+The first name identifies the root. The other names identify direct children.
+Separate quick review names with commas. A fact-check tag always excludes a
+submission from quick publication, even if listed in both settings. Changing
+these settings does not create or rename records.
+
+Quick publication requires the component's **Reviewed** proposal answer template linked to
+its `reviewed` state, with answering enabled in the component and active
+step. Review submissions with attachments, other kinds or existing answers
+individually. If any selection becomes ineligible, the whole batch stays
+unchanged.
+
 The Meetings component has a **Require approval for meeting registrations**
 setting, off by default, for official meetings. Apply the migrations before using it. Existing
 registrations and new requests start with approval status `interest`. The

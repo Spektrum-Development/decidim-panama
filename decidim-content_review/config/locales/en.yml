@@ -94,6 +94,22 @@ en:
           status_filter: Review status
           title: Document review
         dashboard:
+          kind: Kind of submission
+          all: All kinds
+          quick: Quick review without factual claims
+          filter: Filter
+          read: Read submission
+          select: Select proposal %{id}
+          publish: Publish selected as Reviewed
+          missing_kinds: Set up the %{root} taxonomy and its submission kinds to enable bulk review.
+          none_eligible: No eligible submissions on this page. Check the submission kinds, attachments, existing answers and the component’s Reviewed template.
+          guidance: Read each submission first. Only eligible kinds without existing answers or attachments can be published with the Reviewed template.
+          flag: Send to fact-checking
+          flagged: Sent to fact-checking. The proposal remains private.
+          invalid: Nothing was published. Check that the selected proposals are still eligible and the Reviewed template is complete.
+          published:
+            one: One proposal published as Reviewed.
+            other: "%{count} proposals published as Reviewed."
           id: ID
           answer_proposal: Answer proposal
           author: Author

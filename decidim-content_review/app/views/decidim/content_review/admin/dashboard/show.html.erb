@@ -2,8 +2,27 @@
 
 <%= render "decidim/content_review/admin/shared/header" %>
 
+<% scope = "decidim.content_review.admin.dashboard" %>
 <div class="card">
   <h2 class="h4 my-4"><%= t("decidim.content_review.admin.dashboard.pending_proposals") %></h2>
+  <% if @kinds.items.any? %>
+    <%= form_with url: root_path, method: :get, class: "flex flex-wrap gap-2 items-center mb-4 form-defaults" do |form| %>
+      <% choices = [[t("quick", scope:), "quick"]] + @kinds.items.map { |item| [translated_attribute(item.name), item.id] } %>
+      <%= form.select :kind, choices, label: t("kind", scope:), include_blank: t("all", scope:), selected: params[:kind] %>
+      <%= form.submit t("filter", scope:), class: "button button__sm button__transparent-secondary" %>
+    <% end %>
+  <% end %>
+  <% eligible = @pending_proposals.select { |proposal| @review.eligible?(proposal) } %>
+  <%= form_with url: publish_path(kind: params[:kind]), id: "publish-reviewed", class: "flex flex-wrap items-center gap-2 my-4" do |form| %>
+    <%= form.submit t("publish", scope:), disabled: eligible.empty?, class: "button button__sm button__secondary" %>
+    <% if @kinds.items.empty? %>
+      <span><%= t("missing_kinds", scope:, root: @kinds.root_name) %></span>
+    <% elsif eligible.empty? %>
+      <span><%= t("none_eligible", scope:) %></span>
+    <% else %>
+      <span><%= t("guidance", scope:) %></span>
+    <% end %>
+  <% end %>
   <% if @pending_proposals.any? %>
     <%= cell("decidim/announcement", t("decidim.content_review.admin.dashboard.publication_notice")) %>
     <div class="table-stacked">
@@ -25,9 +44,24 @@
             <% proposal_title = Decidim::Proposals::ProposalPresenter.new(proposal).title(html_escape: true) %>
             <% actions_id = "content-review-actions-#{proposal.id}" %>
             <tr>
-              <td><%= proposal.id %></td>
-              <td><%= link_to proposal_title, component_admin.proposal_path(proposal) %></td>
-              <td><%= proposal.creator_author&.name || "—" %></td>
+              <td>
+                <% if eligible.include?(proposal) %>
+                  <%= check_box_tag "proposal_ids[]", proposal.id, false, id: "review-#{proposal.id}", form: "publish-reviewed", aria: { label: t("select", scope:, id: proposal.id) } %>
+                <% end %>
+                <%= proposal.id %>
+              </td>
+              <td>
+                <%= link_to proposal_title, component_admin.proposal_path(proposal) %>
+                <br>
+                <% @kinds.labels(proposal).each do |item| %>
+                  <span class="label"><%= translated_attribute(item.name) %></span>
+                <% end %>
+                <details>
+                  <summary class="cursor-pointer"><%= t("read", scope:) %></summary>
+                  <p class="whitespace-pre-wrap"><%= strip_tags(translated_attribute(proposal.body)) %></p>
+                </details>
+              </td>
+              <td><%= translated_attribute(proposal.creator_author&.name) || "—" %></td>
               <td><%= translated_attribute(proposal.component.participatory_space.title) %></td>
               <td><%= link_to translated_attribute(proposal.component.name), component_admin.proposals_path %></td>
               <td class="table-list__date"><%= l(proposal.updated_at, format: :decidim_short) %></td>
@@ -37,6 +71,11 @@
                 </button>
                 <div class="inline-block relative">
                   <ul id="<%= actions_id %>" class="dropdown dropdown__action" aria-hidden="true">
+                    <% if @kinds.claim && @kinds.quick?(proposal) %>
+                      <li class="dropdown__item">
+                        <%= button_to t("flag", scope:), flag_claim_path(proposal, kind: params[:kind]), method: :post, class: "dropdown__button" %>
+                      </li>
+                    <% end %>
                     <li class="dropdown__item">
                       <%= link_to t("decidim.content_review.admin.dashboard.answer_proposal"), component_admin.proposal_path(proposal), class: "dropdown__button" %>
                     </li>
