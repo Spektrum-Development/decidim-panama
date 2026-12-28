@@ -13,7 +13,7 @@ module Decidim
         private
 
         def pending_proposal_count
-          @pending_proposals ? @pending_proposals.total_count : pending_proposals.count
+          pending_proposals.count
         end
 
         def pending_document_count

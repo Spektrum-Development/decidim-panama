@@ -12,6 +12,8 @@ module Decidim
 
       routes do
         root to: "dashboard#show"
+        post "publish", to: "dashboard#publish"
+        post "proposals/:id/flag_claim", to: "dashboard#flag_claim", as: :flag_claim
         resources :documents, only: [:index, :update]
         resources :meetings, only: :index
       end

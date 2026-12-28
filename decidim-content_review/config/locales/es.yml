@@ -94,6 +94,22 @@ es:
           status_filter: Estado de revisión
           title: Revisión de documentos
         dashboard:
+          kind: Tipo de aporte
+          all: Todos los tipos
+          quick: Revisión rápida sin afirmaciones de hecho
+          filter: Filtrar
+          read: Leer aporte
+          select: Seleccionar la propuesta %{id}
+          publish: Publicar la selección como Revisado
+          missing_kinds: Configure la taxonomía %{root} y sus tipos de aporte para habilitar la revisión en lote.
+          none_eligible: No hay aportes aptos en esta página. Revise los tipos de aporte, los adjuntos, las respuestas existentes y la plantilla Revisado del componente.
+          guidance: Lea cada aporte primero. Solo se pueden publicar con la plantilla Revisado los tipos permitidos sin respuesta ni adjuntos.
+          flag: Enviar a verificación
+          flagged: Se envió a verificación. La propuesta sigue siendo privada.
+          invalid: No se publicó ninguna propuesta. Compruebe que la selección sigue siendo válida y que la plantilla Revisado está completa.
+          published:
+            one: Se publicó una propuesta como Revisado.
+            other: "Se publicaron %{count} propuestas como Revisado."
           id: ID
           answer_proposal: Responder a la propuesta
           author: Autoría

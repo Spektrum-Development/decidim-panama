@@ -1,0 +1,3 @@
+<!-- replace "erb[loud]:contains('link_to resource_locator(proposal).path')" -->
+
+<%= link_to (proposal.pending_content_review? ? proposal_path(proposal) : resource_locator(proposal).path), target: :blank, data: { "external-link": false }, class: "dropdown__button" do %>

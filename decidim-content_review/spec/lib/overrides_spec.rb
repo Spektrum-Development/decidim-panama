@@ -60,6 +60,7 @@ checksums = [
       "/app/forms/decidim/proposals/admin/proposal_answer_form.rb" => "0555c4f42e15e8b1d65d6cacc9ed8536",
       "/app/models/decidim/proposals/proposal.rb" => "05343598f7597da73bd32e1359420209",
       "/app/presenters/decidim/proposals/admin_log/proposal_presenter.rb" => "7504dcfe193a7ef00fefbb199b167662",
+      "/app/views/decidim/proposals/admin/proposals/_actions.html.erb" => "d6e35588d5b68c73d92cb43aa537b93e",
       "/app/views/decidim/proposals/admin/proposals/_proposal-tr.html.erb" => "608af89f7bfa800fe2e3c853f8e2ace0"
     }
   }
