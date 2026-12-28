@@ -17,6 +17,14 @@ submission is under review. When **Publish answers immediately** is enabled,
 saving the answer also publishes the proposal. Enable proposal answering in the
 component and its active step when using the hold.
 
+Set `CONTENT_REVIEW_REQUIRED_ANSWER_LOCALES=en,es` to require English and
+Spanish before publishing a proposal answer. Other enabled languages may be
+left blank. Use comma-separated locale codes. Each organization only checks
+languages it enables. Leave the setting unset or blank to use Decidim's
+default publication behavior without extra translation checks. If a nonempty
+list matches none of the organization's languages, all enabled languages are
+required. Drafts can still be saved with incomplete translations.
+
 The Meetings component has a **Require approval for meeting registrations**
 setting, off by default, for official meetings. Apply the migrations before using it. Existing
 registrations and new requests start with approval status `interest`. The

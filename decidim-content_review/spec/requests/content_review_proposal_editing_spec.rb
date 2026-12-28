@@ -33,7 +33,7 @@ RSpec.describe "Editing a proposal after its check" do
     sign_in reviewer
     get admin_path
     answer_form = Capybara.string(response.body).find("form.edit_proposal_answer")
-    patch answer_form[:action], params: { proposal_answer: { internal_state: } }
+    patch answer_form[:action], params: { proposal_answer: { internal_state:, answer: { en: "Reviewed", es: "Revisado" } } }
     expect(flash[:notice]).to be_present
   end
 

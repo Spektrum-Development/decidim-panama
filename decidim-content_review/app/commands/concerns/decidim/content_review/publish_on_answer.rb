@@ -3,6 +3,15 @@
 module Decidim
   module ContentReview
     module PublishOnAnswer
+      def call
+        return super unless AnswerTranslations.enabled?
+
+        proposal.with_lock do
+          form.review_proposal = proposal
+          super
+        end
+      end
+
       private
 
       def answer_proposal
