@@ -31,6 +31,8 @@ module Decidim
         Decidim::Proposals::PublishProposal.prepend(HoldProposalPublication)
         Decidim::Proposals::ProposalsController.prepend(ParticipantProposals)
         Decidim::Proposals::Admin::ProposalsController.prepend(AdminProposals)
+        Decidim::Proposals::Admin::ProposalAnswerForm.prepend(RequiredAnswerTranslations)
+        Decidim::Proposals::Admin::ProposalAnswersController.prepend(AdminProposalAnswers)
         Decidim::Proposals::Admin::AnswerProposal.prepend(PublishOnAnswer)
         Decidim::Proposals::Admin::PublishAnswers.prepend(PublishOnBulkAnswer)
       end

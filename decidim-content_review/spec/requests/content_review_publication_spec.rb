@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rails_helper"
+require "decidim/templates/test/factories"
 require "decidim/proposals/test/factories"
 
 RSpec.describe "Content review publication" do
@@ -148,7 +149,13 @@ RSpec.describe "Content review publication" do
     save_answer(en: "Confirmed", es: "<p>&nbsp;</p>")
     expect(response).to have_http_status(:redirect)
     ready = create(:proposal, :accepted_not_published, component:, answer: { en: "Yes", es: "Sí" })
-    post "#{admin_collection}/publish_answers.js", params: { proposal_ids: [ready.id, proposal.id] }
+    queries = []
+    capture = ->(event) { queries << event.payload[:sql] }
+    ActiveSupport::Notifications.subscribed(capture, "sql.active_record") do
+      post "#{admin_collection}/publish_answers.js", params: { proposal_ids: [ready.id, proposal.id] }
+    end
+
+    expect(queries).to include(a_string_matching(/FROM "decidim_proposals_proposals".*ORDER BY .*"id" ASC FOR UPDATE/))
 
     expect(response.body).to include("No answers were published")
     expect(proposal.reload).to be_pending_content_review
@@ -164,6 +171,65 @@ RSpec.describe "Content review publication" do
     expect(response).to have_http_status(:unprocessable_content)
     expect(proposal.reload.answer["es"]).to include("Confirmado")
     expect(proposal).to be_published_state
+  end
+
+  context "when answering from a template" do
+    let(:proposal) { create(:proposal, component:) }
+    let(:template) do
+      create(:template, organization:, target: :proposal_answer, templatable: component,
+                        description: { en: "Confirmed" }, field_values: { "proposal_state_id" => create(:proposal_state, component:, token: "verified").id })
+    end
+
+    before { sign_in reviewer }
+
+    def apply_template
+      post "#{admin_collection}/update_multiple_answers", params: { proposal_ids: [proposal.id], template: { template_id: template.id } }
+    end
+
+    it "queues an incomplete draft" do
+      expect { apply_template }.to have_enqueued_job(Decidim::Proposals::Admin::ProposalAnswerJob)
+      expect(flash[:alert]).to be_nil
+    end
+
+    context "with a published answer" do
+      let(:proposal) { create(:proposal, :accepted, component:) }
+
+      it "reports the affected proposal before queuing an incomplete edit" do
+        expect { apply_template }.not_to have_enqueued_job(Decidim::Proposals::Admin::ProposalAnswerJob)
+        expect(flash[:alert]).to include("[#{proposal.id}]")
+        expect(flash[:notice]).to be_nil
+      end
+    end
+
+    context "with immediate publication" do
+      let(:publish_answers_immediately) { true }
+
+      it "reports an incomplete template without queuing a job or claiming success" do
+        expect { apply_template }.not_to have_enqueued_job(Decidim::Proposals::Admin::ProposalAnswerJob)
+        expect(flash[:alert]).to include("[#{proposal.id}]")
+        expect(flash[:notice]).to be_nil
+      end
+
+      it "queues a complete template" do
+        template.update!(description: { en: "Confirmed", es: "Confirmado" })
+        expect { apply_template }.to have_enqueued_job(Decidim::Proposals::Admin::ProposalAnswerJob)
+        expect(flash[:alert]).to be_nil
+      end
+    end
+  end
+
+  it "rechecks publication state when an editor loaded the proposal before bulk publication" do
+    submit_proposal
+    save_answer
+    stale = proposal.reload
+    post "#{admin_collection}/publish_answers.js", params: { proposal_ids: [proposal.id] }
+    expect(stale).not_to be_published_state
+
+    form = Decidim::Proposals::Admin::ProposalAnswerForm.from_params(internal_state: "accepted", answer: { en: "Edited" })
+                                                        .with_context(current_user: reviewer, current_component: component, current_organization: organization)
+    Decidim::Proposals::Admin::AnswerProposal.call(form, stale)
+    expect(form.errors[:answer_es]).to be_present
+    expect(proposal.reload.answer["es"]).to include("Confirmado")
   end
 
   context "when the required languages setting is unset" do
