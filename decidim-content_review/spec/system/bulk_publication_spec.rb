@@ -35,7 +35,8 @@ RSpec.describe "Bulk publication of reviewed proposals" do
     within(find("#review-#{first.id}").ancestor("tr")) do
       find("summary").click
       expect(page).to have_text("Read this opinion")
-      click_on "Send to fact-checking"
+      find('[data-controller="dropdown"]').click
+      click_button "Send to fact-checking"
     end
     expect(page).to have_content("Sent to fact-checking")
     expect(first.reload.taxonomies).to include(claim)

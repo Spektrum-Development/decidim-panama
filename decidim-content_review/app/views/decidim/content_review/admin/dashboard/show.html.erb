@@ -73,7 +73,7 @@
                   <ul id="<%= actions_id %>" class="dropdown dropdown__action" aria-hidden="true">
                     <% if @kinds.claim && @kinds.quick?(proposal) %>
                       <li class="dropdown__item">
-                        <%= link_to t("flag", scope:), flag_claim_path(proposal, kind: params[:kind]), class: "dropdown__button" %>
+                        <%= button_to t("flag", scope:), flag_claim_path(proposal, kind: params[:kind]), method: :post, class: "dropdown__button" %>
                       </li>
                     <% end %>
                     <li class="dropdown__item">
