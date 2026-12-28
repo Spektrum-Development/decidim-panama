@@ -21,19 +21,24 @@ RSpec.describe "Content review publication" do
   let(:public_collection) { "/en/processes/#{process.slug}/f/#{component.id}/proposals" }
   let(:admin_collection) { "/en/admin/participatory_processes/#{process.slug}/components/#{component.id}/manage/proposals" }
 
-  before { host! organization.host }
+  let(:required_locales) { "en,es" }
+
+  before do
+    host! organization.host
+    allow(ENV).to receive(:[]).and_call_original
+    allow(ENV).to receive(:[]).with("CONTENT_REVIEW_REQUIRED_ANSWER_LOCALES").and_return(required_locales)
+  end
 
   def submit_proposal
     sign_in author
     post "#{public_collection}/#{proposal.id}/publish"
   end
 
-  def save_answer
+  def save_answer(answer = { en: "Confirmed", es: "Confirmado" })
     sign_in reviewer
     get "#{admin_collection}/#{proposal.id}"
     answer_form = Capybara.string(response.body).find("form.edit_proposal_answer")
-    patch answer_form[:action], params: { proposal_answer: { internal_state: "accepted" } }
-    expect(response).to have_http_status(:redirect)
+    patch answer_form[:action], params: { proposal_answer: { internal_state: "accepted", answer: } }
   end
 
   it "accepts a submission for review and lets the author start another proposal" do
@@ -138,8 +143,105 @@ RSpec.describe "Content review publication" do
     expect(response).to have_http_status(:ok)
   end
 
+  it "saves incomplete drafts but rejects the entire publication selection" do
+    submit_proposal
+    save_answer(en: "Confirmed", es: "<p>&nbsp;</p>")
+    expect(response).to have_http_status(:redirect)
+    ready = create(:proposal, :accepted_not_published, component:, answer: { en: "Yes", es: "Sí" })
+    post "#{admin_collection}/publish_answers.js", params: { proposal_ids: [ready.id, proposal.id] }
+
+    expect(response.body).to include("No answers were published")
+    expect(proposal.reload).to be_pending_content_review
+    expect(proposal.answer["en"]).to include("Confirmed")
+    expect(ready.reload).not_to be_published_state
+  end
+
+  it "preserves an existing public translation when an edit omits it" do
+    submit_proposal
+    save_answer
+    post "#{admin_collection}/publish_answers.js", params: { proposal_ids: [proposal.id] }
+    save_answer(en: "Updated")
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(proposal.reload.answer["es"]).to include("Confirmado")
+    expect(proposal).to be_published_state
+  end
+
+  context "when the required languages setting is unset" do
+    let(:required_locales) { nil }
+
+    it "allows bulk publication without answer text" do
+      submit_proposal
+      save_answer({})
+      post "#{admin_collection}/publish_answers.js", params: { proposal_ids: [proposal.id] }
+      expect(proposal.reload).to be_published_state
+      expect(proposal).to be_published
+    end
+  end
+
+  context "when the required languages setting is blank" do
+    let(:required_locales) { "" }
+    let(:publish_answers_immediately) { true }
+
+    it "allows immediate publication without a translation" do
+      submit_proposal
+      save_answer(en: "Confirmed")
+      expect(proposal.reload).to be_published_state
+      expect(proposal).to be_published
+    end
+  end
+
+  context "with a configured list of required languages" do
+    let(:required_locales) { "fr, es " }
+
+    it "publishes in bulk with an empty optional language and ignores disabled locales" do
+      submit_proposal
+      save_answer(es: "Confirmado", en: "")
+      post "#{admin_collection}/publish_answers.js", params: { proposal_ids: [proposal.id] }
+      expect(proposal.reload).to be_published_state
+    end
+
+    context "with immediate publication" do
+      let(:publish_answers_immediately) { true }
+
+      it "requires Spanish even when the default language is filled" do
+        submit_proposal
+        save_answer(en: "Confirmed")
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(proposal.reload).to be_pending_content_review
+
+        save_answer(es: "Confirmado")
+        expect(proposal.reload).to be_published_state
+      end
+
+      it "keeps the translation safeguard when no configured language is enabled" do
+        organization.update!(available_locales: ["en"])
+        submit_proposal
+        save_answer(en: "")
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(proposal.reload).to be_pending_content_review
+      end
+    end
+  end
+
   context "when answers are published immediately" do
     let(:publish_answers_immediately) { true }
+
+    it "only requires languages enabled for this organization" do
+      organization.update!(available_locales: ["en"])
+      create(:organization, available_locales: %w(en es))
+      submit_proposal
+      save_answer(en: "Confirmed")
+      expect(proposal.reload).to be_published_state
+    end
+
+    it "keeps headings without a translation private" do
+      submit_proposal
+      save_answer(en: "Confirmed", es: "<h2>Resultado</h2><p><br></p>")
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Enter an answer in es")
+      expect(proposal.reload).to be_pending_content_review
+      expect(proposal).not_to be_answered
+    end
 
     it "publishes the proposal when staff save its answer" do
       submit_proposal

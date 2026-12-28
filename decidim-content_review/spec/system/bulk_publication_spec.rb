@@ -15,7 +15,7 @@ RSpec.describe "Bulk publication of reviewed proposals" do
   end
 
   it "publishes the selected pending proposals and leaves the unselected proposal in review" do
-    proposals = create_list(:proposal, 3, :unpublished, :accepted_not_published, component:, users: [author])
+    proposals = create_list(:proposal, 3, :unpublished, :accepted_not_published, component:, answer: { en: "Reviewed", es: "Revisado" }, users: [author])
     proposals.each do |proposal|
       Decidim::ActionLogger.log(Decidim::ContentReview::ProposalReview::SUBMISSION_ACTION, author, proposal, nil)
     end
